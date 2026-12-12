@@ -6413,7 +6413,7 @@ body:not(.senior)[data-mode="ausp"]{
 /* Floating Glass Topbar */
 .sv3-topbar{
   position:sticky;top:10px;z-index:50;
-  max-width:980px;margin:10px auto 12px;padding:9px 14px;
+  width:calc(100% - 36px);max-width:944px;margin:10px auto 12px;padding:9px 14px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   border-radius:999px;
   background:rgba(13,9,32,.76);
@@ -6454,7 +6454,7 @@ body:not(.senior)[data-mode="ausp"]{
 
 /* Slim Celestial Hero Observatory */
 body:not(.senior) .brand-slim{
-  position:relative;max-width:980px;margin:0 auto 20px;padding:34px 20px 28px;
+  position:relative;width:calc(100% - 36px);max-width:944px;margin:0 auto 20px;padding:34px 20px 28px;
   border-radius:26px;overflow:hidden;
   background:radial-gradient(circle at 50% 0%,rgba(142,114,216,.22),rgba(13,9,32,.56) 68%);
   border:1px solid rgba(226,190,98,.22);
@@ -6629,15 +6629,15 @@ body:not(.senior) .agegate-inner{
 /* Mobile Responsive & Zero Sticky Collisions */
 @media(max-width:768px){
   .sv3-topbar{
-    position:relative;top:auto;
+    position:relative;top:auto;width:calc(100% - 24px);
     flex-direction:column;align-items:stretch;
-    border-radius:18px;margin:8px 12px 10px;padding:10px 12px;gap:8px;
+    border-radius:18px;margin:8px auto 10px;padding:10px 12px;gap:8px;
   }
   .sv3-brand{justify-content:center}
   .sv3-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .sv3-pill{width:100%;font-size:12px;padding:6px 8px}
-  .modenav{position:static!important;top:auto!important;flex-wrap:wrap!important;overflow-x:visible!important;border-radius:20px!important}
-  body:not(.senior) .brand-slim{border-radius:22px;padding:24px 16px 22px;margin:0 0 16px}
+  .modenav,body.senior .modenav{position:static!important;top:auto!important;flex-wrap:wrap!important;overflow-x:visible!important;border-radius:20px!important}
+  body:not(.senior) .brand-slim{width:calc(100% - 24px);border-radius:22px;padding:24px 16px 22px;margin:0 auto 16px}
   body:not(.senior) .value-grid{grid-template-columns:1fr}
   body:not(.senior) .value-card.featured{grid-row:auto}
   .sv3-promo-grid{grid-template-columns:1fr}
@@ -6655,6 +6655,12 @@ body.senior .sv3-pill{background:#fff;border:2px solid #000;color:#000;font-size
 body.senior .sv3-pill-gold,body.senior .sv3-pill.is-active{background:#D6AD45;color:#000;border-color:#000}
 body.senior .sv3-orbit{display:none}
 body.senior .sv3-promo-grid{grid-template-columns:1fr}
+body.senior .brand-slim-logo{background:none!important;-webkit-text-fill-color:#2b1a00!important;color:#2b1a00!important}
+body.senior .brand-slim .hero-primary{background:linear-gradient(135deg,#F4D987,#D6AD45)!important;color:#000!important;border:2px solid #000!important;box-shadow:none!important}
+body.senior .brand-slim .tarot-trigger{background:#fff!important;color:#000!important;border:2px solid #000!important}
+body.senior .cosmic-event-banner{background:#ffffe0!important;border:2px solid #000!important;color:#111!important;box-shadow:none!important}
+body.senior .cosmic-event-banner .ceb-title{color:#000!important}
+body.senior .cosmic-event-banner .ceb-subtitle,body.senior .cosmic-event-banner .ceb-impact{color:#222!important;opacity:1!important}
 
 @media(prefers-reduced-motion:reduce){
   .sv3-orbit,.brand-slim-logo{animation:none!important}
