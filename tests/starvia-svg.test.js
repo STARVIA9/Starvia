@@ -169,6 +169,20 @@ describe('STARVIA non-Buddhist cosmic copy & clean active source regression', ()
     'นิททุกโข',
     'lotus.png',
     '精明',
+    'โทสะ',
+    'กิเลส',
+    'ปลุกปล้น',
+    'คู่คว้า',
+    'ผัวหาบเมียคอน',
+    'ดูลูกดูหลาน',
+    'abundance',
+    'paranoid',
+    '✨ tonight',
+    'กรุณาวันเกิด',
+    'แต่บางก็',
+    'จักรพรรดิ์',
+    'โกหกเก่ง เจ้าชู้',
+    'จังหวัดที่เกิด',
   ];
 
   function collectActiveFiles() {

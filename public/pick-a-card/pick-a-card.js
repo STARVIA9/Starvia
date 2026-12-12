@@ -38,13 +38,13 @@ const AFFIRM = {
   ],
   mid: [
     "ค่อยๆ ก้าวก็ถึง ใจนิ่งๆ ไว้นะ",
-    "วันนี้ทำดีได้ดี ระวังแค่เรื่องเสี่ยง",
+    "จังหวะนี้นิ่งไว้ก่อน เลี่ยงเรื่องที่ต้องเสี่ยงไว้จะดีกว่า",
     "พักบ้างก็ได้ แล้วค่อยเริ่มใหม่",
     "ฟังเสียงหัวใจตัวเองก่อนตัดสินใจ",
   ],
   low: [
     "วันที่หนักจะผ่านไป คุณไม่ได้อยู่คนเดียว",
-    "ช้าลงนิด ใช้สติ ทุกอย่างจะคลี่คลาย",
+    "ผ่อนจังหวะลงอีกนิด แล้วทุกอย่างจะค่อยๆ คลี่คลาย",
     "คืนนี้พักให้พอ พรุ่งนี้เริ่มใหม่ได้",
     "เมฆบังแค่ชั่วคราว แสงยังรอคุณอยู่",
   ],
@@ -443,11 +443,11 @@ function renderMeter(pos) {
   if (pos >= 75) {
     label = "✨ ดวงดีมาก — วันที่จักรวาลหนุน";
   } else if (pos >= 45) {
-    label = "🌤️ ดวงกลางๆ — ทำดีได้ดี ทำเสี่ยงก็ต้องระวัง";
+    label = "🌤️ พลังงานกลางๆ — จังหวะพอดีตัว เลี่ยงเรื่องเสี่ยงไว้ก่อน";
     cls = "mid";
     fill.classList.add("mid");
   } else {
-    label = "🌧️ ต้องระวัง — ค่อยๆ ใช้ชีวิตแบบมีสติ";
+    label = "🌧️ จังหวะชะลอตัว — พักใจเบาๆ แล้วค่อยตัดสินใจ";
     cls = "low";
     fill.classList.add("low");
   }
@@ -563,7 +563,7 @@ async function redeemCreditPin() {
       state.history = d.history || state.history;
       renderMeta();
       msg.style.color = "#0f0";
-      msg.textContent = `✅ เติม +${d.added} หยิบแล้ว — เลือกไพ่ต่อได้เลยค่ะ 💜`;
+      msg.textContent = `✅ เติม +${d.added} ครั้งแล้ว — เลือกไพ่ต่อได้เลยค่ะ 💜`;
       setTimeout(() => { $("quotaModal").hidden = true; show("scrTopic"); }, 900);
     } else {
       msg.style.color = "#f0c";
@@ -685,7 +685,7 @@ async function verifyPin() {
     const d = await r.json();
     if (d.success && d.token) {
       msg.style.color = "#0f0";
-      msg.textContent = "✅ เข้าสำเร็จ กำลังโหลด…";
+      msg.textContent = "✅ ยืนยันสิทธิ์เรียบร้อย กำลังพาเข้าหน้าหลัก…";
       localStorage.setItem("starvia_premium_token", d.token);
       localStorage.setItem("starvia_premium", "true");
       setTimeout(() => location.reload(), 600);

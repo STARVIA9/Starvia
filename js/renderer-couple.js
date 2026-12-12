@@ -101,7 +101,7 @@ function scoreWord(s){
 
 function loveMoodFor(el){
   var moodMap = {
-    'ไฟ': 'คึกคัก เสียงหัวเราะดัง มีพลังคนหนุ่มสาว ใจเต้นแรงตั้งแต่แรกเห็น',
+    'ไฟ': 'คึกคัก เอเนอร์จี้นำ หน้างานสนุก ชวนคุยเปิดประเด็นเก่งจนใจเต้นตั้งแต่แรกเจอ',
     'น้ำ': 'อบอุ่น เงียบสงบ แสงไฟนวล คุยกันได้ลึกโดยไม่ต้องเสียงดัง',
     'ลม': 'ผ่อนคลาย เปิดกว้าง ได้คุยแลกเปลี่ยนความคิดกับคนหลากหลาย',
     'ดิน': 'มั่นคง เป็นกันเอง เจอกันบ่อยจนคุ้นเคย ไว้ใจกันทีละนิด'
@@ -163,7 +163,7 @@ function buildLoveDestinyModel(dateA,dateB,total,elS,plS,angS,lgS,pa,pb,ria,rib)
     'ไฟ': 'กิจกรรมที่มีพลังร่วมกัน งานอีเวนต์ กีฬา โปรเจกต์ที่ต้องตัดสินใจเร็ว หรือพื้นที่ที่ได้แสดงตัวตน',
     'น้ำ': 'วงเพื่อนสนิท ครอบครัว งานดูแลผู้คน คอมมูนิตี้เล็ก ๆ หรือบทสนทนาที่เปิดใจลึก',
     'ลม': 'ออนไลน์ การเรียน คอร์ส เวิร์กช็อป งานสื่อสาร และพื้นที่ที่ได้คุยแลกเปลี่ยนความคิด',
-    'ดิน': 'ที่ทำงาน งานอาชีพ ธุรกิจ การเงิน อสังหา หรือกิจวัตรที่พบกันซ้ำจนไว้ใจกัน'
+    'ดิน': 'ที่ทำงาน โปรเจกต์สายงานเดียวกัน สายการเงิน-การลงทุน หรือร้านประจำที่เจอกันบ่อยจนคุ้นเคย'
   };
   var mainEl = elS >= 78 ? pa.el : pb.el;
   var risk = pa.ei === pb.ei ? 'อารมณ์หรือรูปแบบเดิมของทั้งคู่คล้ายกันมาก จึงควรระวังการย้ำแผลเดิมซ้ำ ๆ' : 'แรงดึงดูดมาจากความต่าง จึงต้องแปลความต่างให้เป็นการเติมเต็ม ไม่ใช่การเอาชนะ';
@@ -200,7 +200,7 @@ function buildSingleLoveOpportunityModel(dateA, pa, ra, la, ria, lia, RA2){
     'ไฟ': 'งานอีเวนต์ กิจกรรมที่ได้แสดงตัวตน กีฬา โปรเจกต์ใหม่ หรือพื้นที่ที่ต้องใช้ความกล้า',
     'น้ำ': 'วงเพื่อนสนิท ครอบครัว งานดูแลผู้คน คาเฟ่เงียบ ๆ หรือบทสนทนาที่ได้เปิดใจลึก',
     'ลม': 'ออนไลน์ คอร์สเรียน เวิร์กช็อป งานสื่อสาร คอมมูนิตี้ความรู้ หรือการเดินทางสั้น ๆ',
-    'ดิน': 'ที่ทำงาน ธุรกิจ การเงิน อสังหา สถานที่ที่ไปเป็นประจำ หรือคนที่เจอจากกิจวัตรเดิม'
+    'ดิน': 'ที่ทำงาน โปรเจกต์สายงานเดียวกัน วงการเงิน-การลงทุน คาเฟ่หรือยิมประจำที่เจอกันสม่ำเสมอ'
   };
   var traitMap = {
     'ไฟ': 'ตรงไปตรงมา มีแพสชัน ชอบคนจริงใจ ตัดสินใจเร็ว แต่บางครั้งใจร้อน',
@@ -297,8 +297,48 @@ function renderSingleLoveOpportunity(na,pa,ra,la,ria,lia,u,RA2,dateA){
     + '<div class="rbt"><button class="rbtn" data-action="reset-mode" data-mode="1">' + (u.r1 || 'เริ่มใหม่') + '</button> <button class="rbtn rbtn-clear" data-action="clear-mode" data-mode="1">🗑 ล้างข้อมูล</button> <button class="rbtn" onclick="document.getElementById(\'mn0\').click()">✦ ดูแค่ดวงตัวเอง</button></div>';
 }
 
+function buildCoupleBlueprintExtras(pa, pb, dharma){
+  var elA = (pa && pa.el) || 'ลม';
+  var elB = (pb && pb.el) || 'ลม';
+  var sameEl = elA === elB;
+  var pairKey = [elA, elB].sort().join('-');
+  var strengthMap = {
+    'ไฟ-ไฟ': 'เคมีธาตุไฟคู่กันช่วยให้ลุยเป้าหมายและตัดสินใจเรื่องใหญ่ได้ไว แค่ผลัดกันเป็นฝ่ายฟังตอนอีกคนหัวร้อน',
+    'น้ำ-น้ำ': 'เคมีธาตุน้ำคู่กันทำให้อ่านอารมณ์กันออกแม้ในวันที่อีกฝ่ายตอบแชตสั้นกว่าปกติ',
+    'ลม-ลม': 'เคมีธาตุลมคู่กันช่วยให้คุยแลกเปลี่ยนไอเดียได้ไม่รู้เบื่อ ทั้งเรื่องงาน เรื่องเที่ยว และมุมมองชีวิต',
+    'ดิน-ดิน': 'เคมีธาตุดินคู่กันทำให้วางแผนการเงินและเป้าหมายระยะยาวร่วมกันได้นิ่งและเชื่อใจได้จริง',
+    'ลม-ไฟ': 'พลังไฟกับลมช่วยให้ไอเดียดีๆ กลายเป็นการลงมือทำจริง เหมาะทั้งเป็นแฟนและทีมซัพพอร์ตงาน',
+    'ดิน-น้ำ': 'พลังดินกับน้ำช่วยผสานความเอาใจใส่เข้ากับความมั่นคง ทำให้อีกฝ่ายรู้สึกปลอดภัยและวางแผนอนาคตได้ชัด',
+    'น้ำ-ไฟ': 'พลังไฟกับน้ำสร้างแรงดึงดูดต่างขั้วที่เติมสีสันให้กัน คนหนึ่งจุดประกาย ส่วนอีกคนช่วยเบรกให้รอบคอบ',
+    'ดิน-ไฟ': 'พลังไฟกับดินช่วยดึงสปีดกับความนิ่งมาบาลานซ์กัน ฝ่ายหนึ่งกล้าเปิดทาง อีกฝ่ายช่วยปิดงานให้จบสวย',
+    'น้ำ-ลม': 'พลังน้ำกับลมช่วยผสานเหตุผลกับความเข้าใจใจ ทำให้บทสนทนาทั้งสนุกและลึกซึ้ง',
+    'ดิน-ลม': 'พลังลมกับดินช่วยต่อยอดไอเดียใหม่ให้ลงระบบจริงได้ ต่างคนต่างปิดจุดบอดให้อีกฝ่ายได้อย่างดี'
+  };
+  var cooldownTip = sameEl
+    ? 'เมื่อแชตหรือบทสนทนาเริ่มตึง ให้กดพัก 15 นาที หายใจลึกๆ แล้วค่อยพิมพ์คุยใหม่ด้วยคำถามแทนการประชด'
+    : (elA === 'ไฟ' || elB === 'ไฟ')
+      ? 'จังหวะที่อารมณ์พุ่ง ให้วางมือถือพักเบรก 15 นาทีก่อนตอบ LINE เพื่อไม่ให้คำพูดตอนร้อนทำลายความไว้ใจ'
+      : (elA === 'น้ำ' || elB === 'น้ำ')
+        ? 'ถ้ารู้สึกนอยด์หรือเหนื่อยจากงาน ให้ขอเวลาตั้งหลัก 15 นาที แล้วบอกตรงๆ ว่าอยากได้ความเข้าใจแบบไหน แทนการเงียบหาย'
+        : 'เมื่อมุมมองเริ่มสวนทาง ให้พักเบรก 15 นาทีแล้วกลับมาสรุปทีละประเด็น จะช่วยลดความเข้าใจผิดได้เร็วขึ้น';
+  var starPrefixMap = {
+    supportive: 'จังหวะดาวหนุนให้คู่นี้โตไปด้วยกัน โฟกัสที่การเช็กอินเป้าหมายร่วมกัน: ',
+    mirror: 'คู่นี้สะท้อนมุมที่ต้องฮีลใจให้กันได้ชัดที่สุด กุญแจสำคัญคือ: ',
+    fire: 'แรงดึงดูดของคู่นี้แรงพอที่จะพาไปได้ไกล แค่คุมจังหวะพักให้พอดี: ',
+    lesson: 'ความต่างของคู่นี้กำลังสอนเรื่องขอบเขตและการให้เกียรติกัน: ',
+    builder: 'จุดแข็งของคู่นี้คือการค่อยๆ สร้างฐานชีวิตและการเงินไปด้วยกัน: '
+  };
+  var key = (dharma && dharma.key) || 'builder';
+  return {
+    strengthTail: strengthMap[pairKey] || strengthMap['ลม-ไฟ'],
+    cooldownTip: cooldownTip,
+    starTip: (starPrefixMap[key] || starPrefixMap.builder) + ((dharma && dharma.advice) || '')
+  };
+}
+
 function buildLoveDestinyAndBlueprintCard(model, na, nb, pa, pb, dharma, pitfallOne){
   // การ์ด 2/3: จังหวะรัก + พิมพ์เขียวความสัมพันธ์ (รวม love-destiny-card + action-plan-card เป็นการ์ดเดียว)
+  var blueprintExtras = buildCoupleBlueprintExtras(pa, pb, dharma);
   var timingWaveSvg = renderCoupleSvg('loveTimingWave', {
     wa: buildTimingWavePoints(model.wa),
     wb: buildTimingWavePoints(model.wb),
@@ -331,9 +371,9 @@ function buildLoveDestinyAndBlueprintCard(model, na, nb, pa, pb, dharma, pitfall
     + '<div class="ap-title">✦ พิมพ์เขียวความสัมพันธ์ ✦</div>'
     + '<div class="dharma-chip">' + escapeHTML(dharma.label) + ' · ' + escapeHTML(dharma.title) + '</div>'
     + threeStepSvg
-    + '<div class="ap-step"><div class="ap-num">1</div><div class="ap-content"><h4>จุดแข็งที่ต้องรักษา</h4><p>' + escapeHTML(dharma.meaning) + ' จุดเด่นของคู่นี้คือการค่อยๆ ประสานจังหวะชีวิตและเรียนรู้มุมมองซึ่งกันและกันอย่างสม่ำเสมอ</p></div></div>'
-    + '<div class="ap-step"><div class="ap-num">2</div><div class="ap-content"><h4>หลุมพรางเดียวที่ต้องระวัง</h4><p>' + escapeHTML(pitfallOne) + ' เมื่อเริ่มตึงเครียด ให้หยุดพักเบรก 15 นาทีก่อนคุยต่อเพื่อลดการใช้อารมณ์</p></div></div>'
-    + '<div class="ap-step"><div class="ap-num">3</div><div class="ap-content"><h4>คำแนะนำจากดวงดาว</h4><p>ความสัมพันธ์ที่ยั่งยืนเกิดจากคนสองคนที่ไม่ยอมแพ้ต่อกัน วิธีดูแลของคู่นี้คือ ' + escapeHTML(dharma.advice) + '</p></div></div>'
+    + '<div class="ap-step"><div class="ap-num">1</div><div class="ap-content"><h4>จุดแข็งที่ต้องรักษา</h4><p>' + escapeHTML(dharma.meaning) + ' ' + escapeHTML(blueprintExtras.strengthTail) + '</p></div></div>'
+    + '<div class="ap-step"><div class="ap-num">2</div><div class="ap-content"><h4>หลุมพรางเดียวที่ต้องระวัง</h4><p>' + escapeHTML(pitfallOne) + ' ' + escapeHTML(blueprintExtras.cooldownTip) + '</p></div></div>'
+    + '<div class="ap-step"><div class="ap-num">3</div><div class="ap-content"><h4>คำแนะนำจากดวงดาว</h4><p>' + escapeHTML(blueprintExtras.starTip) + '</p></div></div>'
     + planListHtml
     + '</div>';
 
@@ -409,11 +449,11 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
 
   // ระบบตัดเกรด (S, A, B, C, D)
   var gradeLtr = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 70 ? 'B' : total >= 60 ? 'C' : 'D';
-  var gradeLbl = total >= 90 ? 'Soulmate Energy (คู่แท้ส่งเสริมกัน)' :
-                 total >= 80 ? 'Harmonious Pair (คู่ที่เข้ากันได้ดีเยี่ยม)' :
-                 total >= 70 ? 'Growing Together (คู่ที่ต้องเรียนรู้และเติบโต)' :
-                 total >= 60 ? 'Understanding Needed (คู่ที่ต้องใช้ความเข้าใจสูง)' :
-                               'Growth Lesson (คู่บทเรียนชีวิต/เติบโตผ่านความต่าง)';
+  var gradeLbl = total >= 90 ? 'Soulmate Sync (คู่เคมีตรงและหนุนกันสุด)' :
+                 total >= 80 ? 'High Chemistry (คู่เข้าขาสบายใจ)' :
+                 total >= 70 ? 'Growth Partners (คู่เรียนรู้และโตไปด้วยกัน)' :
+                 total >= 60 ? 'Mindful Match (คู่ต้องจูนการสื่อสาร)' :
+                               'Deep Contrast (คู่ต่างขั้วที่สอนเรื่องขอบเขต)';
 
   // ต้นฉบับกลางเรื่องธาตุคู่ (จุดเดียวที่อธิบายเคมีธาตุ)
   var pairKey = (typeof COUPLE_COMPATIBILITY !== 'undefined')
@@ -421,9 +461,9 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
   var pairInfo = (pairKey && COUPLE_COMPATIBILITY[pairKey]) || null;
   var chemPara = pairInfo ? (pairInfo.meaning + ' 💡 ' + pairInfo.advice) : elDesc;
   var chemLove = pairInfo ? ('คู่นี้' + pairInfo.love) : gradeLbl;
-  var bondLine = total >= 80 ? 'ผูกพันแน่น — ผ่านช่วงเบื่อได้ถ้าตั้งใจดูแลกัน'
-    : total >= 60 ? 'ไปได้ยาวถ้าคุยกันสม่ำเสมอ ไม่ปล่อยให้เงียบค้างคา'
-    : 'คู่นี้มาเพื่อบทเรียน — อยู่กันได้ถ้าเคารพขอบเขตกัน';
+  var bondLine = total >= 80 ? 'อินเนอร์แน่น — ผ่านช่วงงานยุ่งหรือหมดไฟได้ถ้าหมั่นเช็กอินใจกัน'
+    : total >= 60 ? 'ไปต่อได้ยาวเมื่อสื่อสารกันตรงๆ ไม่ปล่อยให้แชตเงียบค้างคา'
+    : 'คู่ต่างมุมมอง — อยู่ด้วยกันได้สบายขึ้นเมื่อเคารพพื้นที่และขอบเขตกัน';
 
   var loveDestiny = buildLoveDestinyModel(dateA, dateB, total, elS, plS, angS, lgS, pa, pb, ria, rib);
   var dharma = getCoupleDharmaType(total, elS, pa.ei === pb.ei);

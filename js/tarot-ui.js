@@ -34,11 +34,19 @@
   function applyTarotRoleCopy() {
     const catSub = document.querySelector('#tarot-step-category .tarot-subtitle');
     if (catSub) {
-      catSub.textContent = 'ถามไพ่เฉพาะเรื่อง (1 หรือ 3 ใบ ตั้งตรง/กลับหัว) — เลือกหัวข้อที่อยากรู้';
+      catSub.textContent = 'ตั้งคำถามที่ค้างอยู่ในใจ แล้วเลือกเรื่องที่อยากให้ไพ่ช่วยส่องทางวันนี้';
     }
     const spreadSub = document.querySelector('#tarot-step-spread .tarot-subtitle');
     if (spreadSub) {
-      spreadSub.textContent = 'ถามไพ่เฉพาะเรื่อง (1 หรือ 3 ใบ ตั้งตรง/กลับหัว) — เลือกรูปแบบการเปิดไพ่';
+      spreadSub.textContent = 'เลือกจังหวะการเปิดไพ่ที่เหมาะกับคำถามของคุณ ทั้งแบบเจาะลึกใบเดียวหรือดูเส้นทาง 3 ใบ';
+    }
+    const pickSub = document.querySelector('#tarot-step-pick .tarot-subtitle');
+    if (pickSub) {
+      pickSub.textContent = 'สูดหายใจลึกๆ แล้วเลือกไพ่ใบที่ดึงดูดสายตาคุณที่สุด';
+    }
+    const pick3Sub = document.querySelector('#tarot-step-pick3 .tarot-subtitle');
+    if (pick3Sub) {
+      pick3Sub.textContent = 'เลือกไพ่ 3 ใบที่สะดุดใจคุณ — ใบแรกคือ อดีต, ใบที่สองคือ ปัจจุบัน และใบที่สามคือ อนาคต';
     }
   }
 
@@ -193,15 +201,15 @@
       // User is premium — unlock the button visually
       btn.classList.remove('premium');
       btn.classList.add('unlocked');
-      desc.textContent = 'Past / Present / Future — เปิดใช้แล้ว ✦';
-      badge.textContent = '✅ พรีเมี่ยม';
+      desc.textContent = 'อดีต · ปัจจุบัน · อนาคต — เปิดใช้แล้ว ✦';
+      badge.textContent = '✅ พรีเมียม';
       badge.style.background = 'linear-gradient(135deg, #32CD32, #228B22)';
     } else {
       // Not premium — show locked state
       btn.classList.add('premium');
       btn.classList.remove('unlocked');
-      desc.textContent = 'Past / Present / Future — Premium';
-      badge.textContent = '👑 Premium';
+      desc.textContent = 'อดีต · ปัจจุบัน · อนาคต — พรีเมียม';
+      badge.textContent = '👑 พรีเมียม';
       badge.style.background = '';
     }
   }
@@ -213,13 +221,13 @@
     if (container) {
       container.innerHTML = `
         <div class="tarot-limit-icon">👑</div>
-        <h3>ฟีเจอร์นี้สำหรับ Premium</h3>
-        <p>เปิด 3 ใบ — Past / Present / Future<br>เพื่อทำนายลึกซึ้งกว่าเดิม</p>
+        <h3>ฟีเจอร์นี้สำหรับสมาชิกพรีเมียม</h3>
+        <p>เปิด 3 ใบ — อดีต · ปัจจุบัน · อนาคต<br>เพื่อมองเห็นเส้นทางเรื่องราวได้ลึกซึ้งกว่าเดิม</p>
         <div class="tarot-limit-tip">
-          💎 <strong>Premium</strong> — เปิดไพ่ได้ไม่จำกัด + ทำนาย 3 ใบ + AI ตีความเจาะลึก
+          💎 <strong>พรีเมียม</strong> — เปิดไพ่ได้ไม่จำกัด + ทำนาย 3 ใบ + คำทำนายเจาะลึก
         </div>
         <div class="tarot-pin-section">
-          <div class="tarot-pin-label">มีรหัส Premium? กรอกรหัสที่นี่</div>
+          <div class="tarot-pin-label">มีรหัสสมาชิกพรีเมียม? กรอกรหัสที่นี่</div>
           <div class="tarot-pin-row">
             <input type="text" id="tarot-pin-input" class="tarot-pin-input" 
                    placeholder="STAR-XXXX-XXXX" maxlength="18" autocomplete="off"
@@ -263,7 +271,7 @@
         localStorage.setItem('starvia_premium', 'true');
         window.starviaIsPremium = true;
         
-        status.innerHTML = '<span style="color:#32CD32">✅ Premium เปิดใช้แล้ว!</span>';
+        status.innerHTML = '<span style="color:#32CD32">✅ เปิดใช้สิทธิ์พรีเมียมเรียบร้อย!</span>';
         input.disabled = true;
 
         // Reload after short delay to apply premium everywhere
@@ -274,7 +282,7 @@
         input.focus();
       }
     } catch (err) {
-      status.innerHTML = '<span style="color:#e8534A">❌ เกิดข้อผิดพลาด — ลองใหม่</span>';
+      status.innerHTML = '<span style="color:#e8534A">❌ เกิดข้อผิดพลาด — ลองใหม่อีกครั้งนะ</span>';
       input.disabled = false;
     }
   };
@@ -362,7 +370,7 @@
   // ============== Show Result (3-Card Spread) ==============
   function showTarotResult3() {
     const category = TAROT_CATEGORIES.find(c => c.id === currentCategory);
-    const labels = ['🔮 อดีต (Past)', '✨ ปัจจุบัน (Present)', '🌟 อนาคต (Future)'];
+    const labels = ['🔮 อดีต', '✨ ปัจจุบัน', '🌟 อนาคต'];
 
     const resultEl = document.getElementById('tarot-result-content');
     if (!resultEl) return;
@@ -370,7 +378,7 @@
     let cardsHtml = pickedCards3.map((item, i) => {
       const { card, orientation } = item;
       const meaning = card.meaning[currentCategory][orientation];
-      const oriText = orientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+      const oriText = orientation === 'up' ? 'ตั้งตรง' : 'กลับหัว';
       const oriEmoji = orientation === 'up' ? '⬆️' : '⬇️';
       const posClass = ['tarot-past', 'tarot-present', 'tarot-future'][i];
 
@@ -403,7 +411,7 @@
         ${cardsHtml}
       </div>
       <div class="tarot-result-combined">
-        <div class="tarot-result-combined-label">📖 สรุปทำนาย</div>
+        <div class="tarot-result-combined-label">📖 ภาพรวมเส้นทาง 3 ใบ</div>
         <div class="tarot-result-combined-text">${combinedText}</div>
         <div class="tarot-result-keywords">
           ${getCombinedKeywords().map(k => `<span class="tarot-keyword">${k}</span>`).join('')}
@@ -411,7 +419,7 @@
       </div>
       <div class="tarot-ai-section">
         <button class="tarot-ai-btn" onclick="requestAIInterpretation3()">
-          🤖 ให้ AI ตีความเจาะลึก
+          ✨ อ่านคำทำนายเจาะลึก
         </button>
         <div id="tarot-ai-result" style="display:none"></div>
       </div>
@@ -450,11 +458,46 @@
   // ============== Combined Interpretation ==============
   function buildCombinedInterpretation() {
     if (pickedCards3.length < 3) return '';
-    const past = pickedCards3[0].card.meaning[currentCategory][pickedCards3[0].orientation];
-    const present = pickedCards3[1].card.meaning[currentCategory][pickedCards3[1].orientation];
-    const future = pickedCards3[2].card.meaning[currentCategory][pickedCards3[2].orientation];
+    const [pastItem, presentItem, futureItem] = pickedCards3;
+    const catObj = TAROT_CATEGORIES.find(c => c.id === currentCategory) || TAROT_CATEGORIES[0];
+    const catLeadMap = {
+      love: 'เรื่องความรักและความสัมพันธ์',
+      career: 'เส้นทางการงานและโอกาส',
+      money: 'ภาพรวมการเงินและความมั่นคง',
+      health: 'สมดุลร่างกายและใจ',
+      general: 'จังหวะชีวิตช่วงนี้'
+    };
+    const catLead = catLeadMap[currentCategory] || `เรื่อง${catObj.name}`;
 
-    return `จากอดีต "${past}" มาสู่ปัจจุบัน "${present}" และในอนาคต "${future}" — ดวงบ่งบอกว่าเส้นทางจากอดีตสู่ปัจจุบันกำลังนำพาไปสู่อนาคตที่น่าจับตา ให้ใส่ใจกับสัญญาณที่ไพ่บอก แล้วชีวิตจะเดินไปในทิศทางที่ดี`;
+    const pastKw = (pastItem.card.keywords && pastItem.card.keywords[0]) || 'ประสบการณ์ที่ผ่านมา';
+    const presentKw = (presentItem.card.keywords && presentItem.card.keywords[0]) || 'จังหวะปัจจุบัน';
+    const futureKw = (futureItem.card.keywords && futureItem.card.keywords[0]) || 'ก้าวต่อไป';
+
+    const pastBridge = pastItem.orientation === 'up'
+      ? `เริ่มต้นจากไพ่${pastItem.card.thai}ตั้งตรงที่ปูพื้นฐานด้าน${pastKw}มาให้อย่างชัดเจน`
+      : `เริ่มต้นจากไพ่${pastItem.card.thai}กลับหัวซึ่งชวนให้ทบทวนบทเรียนด้าน${pastKw}ที่เคยสะดุดมาก่อนหน้า`;
+
+    const presentBridge = presentItem.orientation === 'up'
+      ? `ส่งต่อมาถึงปัจจุบันกับไพ่${presentItem.card.thai}ตั้งตรงที่กำลังเปิดพื้นที่ให้ด้าน${presentKw}เดินหน้าได้คล่องขึ้น`
+      : `เชื่อมมาสู่ปัจจุบันกับไพ่${presentItem.card.thai}กลับหัวที่เตือนให้ชะลอจังหวะและจัดระเบียบด้าน${presentKw}ให้ลงตัวก่อน`;
+
+    const futureBridge = futureItem.orientation === 'up'
+      ? `ก่อนจะขยับไปสู่อนาคตด้วยไพ่${futureItem.card.thai}ตั้งตรงซึ่งเปิดทางด้าน${futureKw}ให้ขยับไปสู่ผลลัพธ์ที่ชัดขึ้น`
+      : `แล้วค่อยขยับเข้าสู่อนาคตที่มีไพ่${futureItem.card.thai}กลับหัวคอยย้ำให้ค่อยๆ ปรับสมดุลด้าน${futureKw}อย่างใจเย็น`;
+
+    const upCount = [pastItem, presentItem, futureItem].filter(item => item.orientation === 'up').length;
+    let flowNote = '';
+    if (upCount === 3) {
+      flowNote = 'ไพ่ตั้งตรงทั้ง 3 ใบสะท้อนจังหวะฟ้าเปิดและแรงส่งที่ต่อเนื่อง เดินหน้าตามสิ่งที่ตั้งใจได้เลย';
+    } else if (upCount === 2) {
+      flowNote = 'ไพ่ตั้งตรง 2 ใบช่วยพยุงทิศทางหลักให้ยังเดินหน้าได้ดี มีเพียงจุดเดียวให้ปรับจังหวะอย่างรอบคอบ';
+    } else if (upCount === 1) {
+      flowNote = 'การมีไพ่กลับหัว 2 ใบชวนให้พักเช็กขอบเขตและความพร้อมของตัวเองก่อนเร่งเครื่องในก้าวถัดไป';
+    } else {
+      flowNote = 'ไพ่กลับหัวทั้ง 3 ใบเป็นสัญญาณให้ชะลอความรีบร้อน หันมาเคลียร์ใจและจัดระบบใหม่ก่อนเริ่มบทต่อไป';
+    }
+
+    return `${catLead} ${pastBridge} ${presentBridge} ${futureBridge} โดยรวม ${flowNote}`;
   }
 
   function getCombinedKeywords() {
@@ -539,7 +582,7 @@
     if (!drawnCard) return;
     const category = TAROT_CATEGORIES.find(c => c.id === currentCategory);
     const meaning = drawnCard.meaning[currentCategory][drawnOrientation];
-    const oriText = drawnOrientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+    const oriText = drawnOrientation === 'up' ? 'ตั้งตรง' : 'กลับหัว';
     const oriEmoji = drawnOrientation === 'up' ? '⬆️' : '⬇️';
 
     const resultEl = document.getElementById('tarot-result-content');
@@ -564,7 +607,7 @@
         </div>
         <div class="tarot-ai-section">
           <button class="tarot-ai-btn" onclick="requestAIInterpretation()">
-            🤖 ให้ AI ตีความเจาะลึก
+            ✨ อ่านคำทำนายเจาะลึก
           </button>
           <div id="tarot-ai-result" style="display:none"></div>
         </div>
@@ -598,11 +641,11 @@
     // Show loading
     btn.style.display = 'none';
     resultEl.style.display = 'block';
-    resultEl.innerHTML = '<div class="tarot-ai-loading">🔮 กำลังตีความ...</div>';
+    resultEl.innerHTML = '<div class="tarot-ai-loading">✨ กำลังเรียบเรียงคำทำนาย...</div>';
 
     const category = TAROT_CATEGORIES.find(c => c.id === currentCategory);
-    const oriText = drawnOrientation === 'up' ? 'ตั้ง' : 'กลับหัว';
-    const question = 'ทำนายไพ่ทาโร่: ' + drawnCard.thai + ' (' + drawnCard.name + ') ' + oriText + ' หมวด' + category.name + '. อธิบายความหมายเชิงลึก พร้อมคำแนะนำ';
+    const oriText = drawnOrientation === 'up' ? 'ตั้งตรง' : 'กลับหัว';
+    const question = 'ทำนายไพ่ทาโรต์: ' + drawnCard.thai + ' (' + drawnCard.name + ') ' + oriText + ' หมวด' + category.name + '. อธิบายความหมายเชิงลึก พร้อมคำแนะนำ';
 
     // Get birthdate from localStorage if available
     const birthDate = localStorage.getItem('starvia_birthdate') || '';
@@ -623,10 +666,10 @@
       if (data.success && data.result && data.result.reply) {
         resultEl.innerHTML = '<div class="tarot-ai-content">' + data.result.reply + '</div>';
       } else {
-        resultEl.innerHTML = '<div class="tarot-ai-error">ขออภัย AI ไม่สามารถตีความได้ในตอนนี้</div>';
+        resultEl.innerHTML = '<div class="tarot-ai-error">ตอนนี้ระบบกำลังเรียบเรียงคำทำนายไม่ทัน ลองกดใหม่อีกครั้งนะ</div>';
       }
     } catch (err) {
-      resultEl.innerHTML = '<div class="tarot-ai-error">เกิดข้อผิดพลาด — ลองใหม่อีกครั้ง</div>';
+      resultEl.innerHTML = '<div class="tarot-ai-error">ตอนนี้ระบบกำลังเรียบเรียงคำทำนายไม่ทัน ลองกดใหม่อีกครั้งนะ</div>';
     }
   };
 
@@ -639,15 +682,15 @@
 
     btn.style.display = 'none';
     resultEl.style.display = 'block';
-    resultEl.innerHTML = '<div class="tarot-ai-loading">🔮 กำลังตีความ 3 ใบ...</div>';
+    resultEl.innerHTML = '<div class="tarot-ai-loading">✨ กำลังเรียบเรียงคำทำนาย...</div>';
 
     const category = TAROT_CATEGORIES.find(c => c.id === currentCategory);
     const cardsDesc = pickedCards3.map((item, i) => {
       const pos = ['อดีต', 'ปัจจุบัน', 'อนาคต'][i];
-      const ori = item.orientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+      const ori = item.orientation === 'up' ? 'ตั้งตรง' : 'กลับหัว';
       return `${pos}: ${item.card.thai} (${item.card.name}) ${ori}`;
     }).join(', ');
-    const question = 'ทำนายไพ่ทาโร่ 3 ใบ หมวด' + category.name + '. ' + cardsDesc + '. โปรดตีความความสัมพันธ์ของ 3 ใบ อดีต-ปัจจุบัน-อนาคต พร้อมคำแนะนำเชิงลึก';
+    const question = 'ทำนายไพ่ทาโรต์ 3 ใบ หมวด' + category.name + '. ' + cardsDesc + '. โปรดตีความความสัมพันธ์ของ 3 ใบ อดีต-ปัจจุบัน-อนาคต พร้อมคำแนะนำเชิงลึก';
 
     const birthDate = localStorage.getItem('starvia_birthdate') || '';
 
@@ -667,10 +710,10 @@
       if (data.success && data.result && data.result.reply) {
         resultEl.innerHTML = '<div class="tarot-ai-content">' + data.result.reply + '</div>';
       } else {
-        resultEl.innerHTML = '<div class="tarot-ai-error">ขออภัย AI ไม่สามารถตีความได้ในตอนนี้</div>';
+        resultEl.innerHTML = '<div class="tarot-ai-error">ตอนนี้ระบบกำลังเรียบเรียงคำทำนายไม่ทัน ลองกดใหม่อีกครั้งนะ</div>';
       }
     } catch (err) {
-      resultEl.innerHTML = '<div class="tarot-ai-error">เกิดข้อผิดพลาด — ลองใหม่อีกครั้ง</div>';
+      resultEl.innerHTML = '<div class="tarot-ai-error">ตอนนี้ระบบกำลังเรียบเรียงคำทำนายไม่ทัน ลองกดใหม่อีกครั้งนะ</div>';
     }
   };
 
@@ -680,11 +723,11 @@
     if (limitEl) {
       limitEl.innerHTML = `
         <div class="tarot-limit-icon">🌙</div>
-        <h3>ใบเดียวต่อวัน — เปิดใหม่พรุ่งนี้</h3>
-        <p>ดวงบอกว่าการเปิดซ้ำในวันเดียวกันจะ "เบลอ" พลังงานของไพ่</p>
-        <p class="tarot-limit-tip">💎 <strong>Premium</strong> เปิดไพ่ได้ไม่จำกัด + AI ตีความเจาะลึก</p>
+        <h3>วันนี้เปิดไพ่ครบโควตาแล้ว — กลับมาเปิดใหม่พรุ่งนี้นะ</h3>
+        <p>การหยิบไพ่ซ้ำในวันเดียวกันอาจทำให้พลังงานของคำตอบสับสนและอ่านใจตัวเองยากขึ้น</p>
+        <p class="tarot-limit-tip">💎 <strong>พรีเมียม</strong> เปิดไพ่ได้ไม่จำกัด + คำทำนายเจาะลึก</p>
         <div class="tarot-pin-section">
-          <div class="tarot-pin-label">มีรหัส Premium? กรอกรหัสที่นี่</div>
+          <div class="tarot-pin-label">มีรหัสสมาชิกพรีเมียม? กรอกรหัสที่นี่</div>
           <div class="tarot-pin-row">
             <input type="text" id="tarot-pin-input-limit" class="tarot-pin-input" 
                    placeholder="STAR-XXXX-XXXX" maxlength="18" autocomplete="off"
@@ -727,7 +770,7 @@
         localStorage.setItem('starvia_premium', 'true');
         window.starviaIsPremium = true;
         
-        status.innerHTML = '<span style="color:#32CD32">✅ Premium เปิดใช้แล้ว!</span>';
+        status.innerHTML = '<span style="color:#32CD32">✅ เปิดใช้สิทธิ์พรีเมียมเรียบร้อย!</span>';
         setTimeout(() => { window.location.reload(); }, 1200);
       } else {
         status.innerHTML = '<span style="color:#e8534A">❌ ' + (data.message || 'รหัสไม่ถูกต้อง') + '</span>';
@@ -735,7 +778,7 @@
         input.focus();
       }
     } catch (err) {
-      status.innerHTML = '<span style="color:#e8534A">❌ เกิดข้อผิดพลาด — ลองใหม่</span>';
+      status.innerHTML = '<span style="color:#e8534A">❌ เกิดข้อผิดพลาด — ลองใหม่อีกครั้งนะ</span>';
       input.disabled = false;
     }
   };
@@ -751,10 +794,10 @@
       } else {
         const posLabels = ['🔮 อดีต', '✨ ปัจจุบัน', '🌟 อนาคต'];
         const lines = pickedCards3.slice(0, 3).map((item, i) => {
-          const ori = item.orientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+          const ori = item.orientation === 'up' ? 'ตั้งตรง' : 'กลับหัว';
           return `${posLabels[i]}: ${item.card.name} (${item.card.thai}) [${ori}]`;
         });
-        text = `🎴 STARVIA ไพ่ทำนาย 3 ใบ\nหมวด: ${category.name} ${category.emoji}\n\n${lines.join('\n')}\n\n✨ ${combinedText}\n\n#STARVIA #ดูดวง #ไพ่ยิปซี #${category.name}`;
+        text = `🎴 STARVIA ไพ่ทำนาย 3 ใบ\nหมวด: ${category.name} ${category.emoji}\n\n${lines.join('\n')}\n\n✨ ${combinedText}\n\n#STARVIA #ดูดวง #ไพ่ทาโรต์ #${category.name}`;
       }
     } else if (drawnCard) {
       text = buildShareText(drawnCard, category, drawnOrientation);
@@ -873,7 +916,7 @@
       : '<div class="daily-tarot-emoji">' + daily.card.emoji + '</div>';
     backEl.innerHTML = imgHtml
       + '<div class="daily-tarot-name">' + daily.card.thai + '</div>'
-      + '<div class="daily-tarot-orientation">' + (daily.orientation === 'up' ? '⬆️ ตั้ง' : '⬇️ กลับหัว') + '</div>';
+      + '<div class="daily-tarot-orientation">' + (daily.orientation === 'up' ? '⬆️ ตั้งตรง' : '⬇️ กลับหัว') + '</div>';
   }
 
   window.flipDailyTarot = function() {
@@ -890,7 +933,7 @@
   };
 
   window.shareDailyTarot = function() {
-    const text = '🃏 ไพ่ประจำวัน STARVIA\n' + daily.card.thai + ' (' + daily.card.name + ') ' + daily.card.emoji + '\n' + (daily.orientation === 'up' ? '⬆️ ตั้ง' : '⬇️ กลับหัว') + '\n\n✨ ' + daily.card.meaning.general[daily.orientation] + '\n\n#STARVIA #ไพ่ประจำวัน';
+    const text = '🃏 ไพ่ประจำวัน STARVIA\n' + daily.card.thai + ' (' + daily.card.name + ') ' + daily.card.emoji + '\n' + (daily.orientation === 'up' ? '⬆️ ตั้งตรง' : '⬇️ กลับหัว') + '\n\n✨ ' + daily.card.meaning.general[daily.orientation] + '\n\n#STARVIA #ไพ่ประจำวัน #ไพ่ทาโรต์';
     if (navigator.share) {
       navigator.share({ title: 'ไพ่ประจำวัน STARVIA', text: text, url: 'https://starvia.website' }).catch(() => {});
     } else if (navigator.clipboard) {

@@ -336,7 +336,7 @@
     <h1 class="start-title">ทดสอบธาตุประจำตัว</h1>
     <p class="start-subtitle">10 คำถามค้นหาธาตุที่แท้จริงของคุณ</p>
     <button class="btn btn-primary" onclick="startQuiz()">
-      เริ่มทำนาย 🚀
+      เริ่มทดสอบธาตุ ✨
     </button>
   </div>
 
@@ -364,7 +364,7 @@
     <blockquote class="result-quote" id="result-quote"></blockquote>
 
     <div class="result-actions">
-      <button class="btn btn-primary" onclick="retakeQuiz()">ทำนายอีกครั้ง 🔄</button>
+      <button class="btn btn-primary" onclick="retakeQuiz()">ทดสอบอีกครั้ง 🔄</button>
       <button class="btn btn-share" onclick="shareResult()">แชร์ผลลัพธ์ 📤</button>
     </div>
   </div>
@@ -569,7 +569,7 @@
     if (resultData.compatible) {
       var compatCard = document.createElement('div');
       compatCard.className = 'detail-card';
-      compatCard.innerHTML = '<h4>❤️ คู่ธาตุที่เข้ากัน</h4><ul>' +
+      compatCard.innerHTML = '<h4>❤️ ราศีที่เคมีเข้ากัน</h4><ul>' +
         resultData.compatible.map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ul>';
       resultDetails.appendChild(compatCard);
     }
@@ -606,7 +606,7 @@
         topElements.push(el);
       }
     }
-    var shareText = '✨ ผลทดสอบธาตุ STARVIA ✨\nธาตุของฉันคือ: ' + topElements.join(' + ') + '\n\nมาทำนายธาตุของคุณกัน! → ';
+    var shareText = '✨ ผลทดสอบธาตุตัวตน STARVIA ✨\nธาตุเด่นของฉันคือ: ' + topElements.join(' + ') + '\n\nลองเช็กดูว่าธาตุแท้ในตัวคุณคืออะไร → ';
     var shareUrl = window.location.origin + '/quiz.html';
 
     if (navigator.share) {
