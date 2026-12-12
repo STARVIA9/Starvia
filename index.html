@@ -78,8 +78,23 @@
 <canvas id="cv"></canvas>
 <div id="main-content">
 
+  <!-- Floating Glass Topbar (Theme A Phase 1) -->
+  <nav class="sv3-topbar" aria-label="แถบนำทาง STARVIA">
+    <a class="sv3-brand" href="#main-content">
+      <span class="sv3-crest" aria-hidden="true">✦</span>
+      <span class="sv3-brand-name">STARVIA</span>
+    </a>
+    <div class="sv3-top-actions">
+      <a class="sv3-pill sv3-pill-gold" href="#fc0">🔮 ดูดวงฟรี</a>
+      <button type="button" class="sv3-pill" onclick="openTarot()">🎴 หยิบไพ่</button>
+      <button type="button" class="sv3-pill sv3-mode-pill" data-font-mode="normal" onclick="starviaChoose('normal')" aria-label="โหมดปกติ">👩 ปกติ</button>
+      <button type="button" class="sv3-pill sv3-mode-pill" data-font-mode="senior" onclick="starviaChoose('senior')" aria-label="โหมดตัวใหญ่">👴 ตัวใหญ่</button>
+    </div>
+  </nav>
+
   <!-- Slim brand header (แทน hero วิดีโอแม่หมอเก่า — ถอด 12 ต.ค.69 รอ asset แม่หมอปัจจุบัน) -->
   <header class="brand-slim" aria-label="STARVIA">
+    <div class="sv3-orbit" aria-hidden="true"></div>
     <a class="hd-tag" href="#fc0" style="text-decoration:none">✦ ค้นพบตัวเองผ่านดวงดาว ✦</a>
     <h1 class="brand-slim-logo">STARVIA</h1>
     <p class="brand-promise">ดาวไม่ได้ตัดสินชีวิตคุณ - ดาวช่วยให้คุณมองเห็นตัวเองชัดขึ้น</p>
@@ -101,7 +116,8 @@
     <button class="mnb" id="mn2">◈ ฤกษ์งามยามดี</button>
   </div>
 
-  <!-- 🎁 Promo: ซองดวงรายเดือน (13 ต.ค.69) — เห็นเฉพาะคนยังไม่เป็นสมาชิก (ซ่อนด้วย JS ถ้าเป็นแล้ว) -->
+  <!-- 🎁 Promo: ซองดวงรายเดือน + 💘 ดวงความรักคนโสด (Editorial Bento Grid) -->
+  <div class="sv3-promo-grid">
   <section class="promo-pack reveal" id="promo-pack" aria-label="ซองดวงรายเดือน">
     <img class="promo-pack-img" src="assets/pack-ad.png" alt="ซองดวงทองท่ามกลางจักรราศี 12 ราศี" loading="lazy">
     <div class="promo-pack-body">
@@ -127,6 +143,7 @@
       </div>
     </div>
   </section>
+  </div>
 
   <!-- MODE 0 -->
   <div class="mode on" id="m0">
@@ -333,6 +350,7 @@
 <script defer src="ui-actions.js?v=2.0.8"></script>
 <script defer src="js/analytics.js?v=2.0.8"></script>
 <script defer src="js/ab-testing.js?v=2.0.8"></script>
+<script defer src="js/celestial-theme.js?v=2.0.27"></script>
 <script defer src="app.js?v=2.0.8"></script>
 
 <!-- 🎴 Tarot Modal -->
@@ -438,7 +456,7 @@
 <script>
 // Version-based cache busting
 (function() {
-  var APP_VERSION = "2.0.26"; // Update this on each deploy
+  var APP_VERSION = "2.0.27"; // Update this on each deploy
   // Test: post-commit hook + reward preview deploy
   var stored = localStorage.getItem('starvia_version');
   

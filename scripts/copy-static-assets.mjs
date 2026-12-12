@@ -42,6 +42,7 @@ const jsFiles = [
   'js/social-proof.js',
   'js/analytics.js',
   'js/ab-testing.js',
+  'js/celestial-theme.js',
   'js/tarot.js',
   'js/tarot-ui.js',
   'js/toc-navigation.js',
