@@ -73,7 +73,7 @@ function revealWithBreath(card) {
   // โหมดลองฟรี: โชว์ปุ่มชวนสมัคร + เปลี่ยนโน้ตท้าย
   $("btnTrialSub").hidden = !state.trial;
   $("rvNote").textContent = state.trial
-    ? "นี่คือใบลองชวน — สมัครแล้วมีไพ่รอทุกเช้า 💜"
+    ? "นี่คือใบทดลอง — สมัคร 19฿/เดือน หยิบไพ่ 1 ใบ/วัน ทุกเช้า 💜"
     : "กลับมาหยิบใหม่ได้พรุ่งนี้นะคะ 💜";
   show("scrReveal");
 }
@@ -191,7 +191,7 @@ function getCardBySlug(slug) {
 function markTrialUsed() {
   if (!localStorage.getItem(TRIAL_KEY)) return;
   const b = $("btnTrialPick");
-  if (b) { b.disabled = true; b.textContent = "🎴 ใช้สิทธิ์ลองฟรีแล้ว — สมัคร 19฿ เปิดไพ่ทุกวัน 💜"; }
+  if (b) { b.disabled = true; b.textContent = "🎴 ใช้สิทธิ์ลองฟรีแล้ว — สมัคร 19฿ เปิดไพ่ 1 ใบ/วัน 💜"; }
 }
 function trialPick() {
   const used = localStorage.getItem(TRIAL_KEY);
@@ -201,7 +201,7 @@ function trialPick() {
     state.trial = true;
     if (old) { revealWithBreath(old); return; }
     markTrialUsed();
-    showMsg("🎴", "ใช้สิทธิ์ลองฟรีแล้วค่ะ", "ลองหยิบฟรีได้ 1 ใบต่อเครื่อง — ถูกใจสมัคร 19฿ เปิดไพ่ได้ทุกวันนะคะ 💜");
+    showMsg("🎴", "ใช้สิทธิ์ลองฟรีแล้วค่ะ", "ลองหยิบฟรีได้ 1 ใบต่อเครื่อง — ถูกใจสมัคร 19฿ เปิดไพ่ 1 ใบ/วัน นะคะ 💜");
     return;
   }
   const all = window.CARD_DATA || [];
@@ -322,6 +322,7 @@ function buildFan() {
     const frontImg = document.createElement("img");
     frontImg.src = CARD_IMG(card.slug);
     frontImg.alt = card.name;
+    frontImg.onerror = () => { frontImg.style.display = "none"; front.textContent = card.emoji || "🃏"; };
     front.appendChild(frontImg);
 
     inner.appendChild(back);
@@ -396,14 +397,22 @@ async function pickCard(el, idx) {
 function fillReveal(card) {
   $("rvFlip").classList.remove("flip");
 
-  // ใส่ภาพไพ่ในหน้า reveal
+  // ใส่ภาพไพ่ในหน้า reveal (มี fallback symbol กรณีโหลดภาพไม่สำเร็จ)
   const frontFace = $("rvCardFace");
   frontFace.innerHTML = "";
   const img = document.createElement("img");
   img.src = CARD_IMG(card.slug);
   img.alt = card.name;
   img.className = "rv-card-img";
+  img.onerror = () => { frontFace.textContent = card.emoji || "🃏"; };
   frontFace.appendChild(img);
+
+  const waveEl = $("rvFortuneWave");
+  if (waveEl) {
+    waveEl.innerHTML = (window.StarviaSVG && typeof window.StarviaSVG.pickFortuneWave === "function")
+      ? window.StarviaSVG.pickFortuneWave({ pos: card.pos, slug: card.slug })
+      : "";
+  }
 
   $("rvName").textContent = card.name;
   $("rvSub").textContent = card.sub;
@@ -474,7 +483,7 @@ function renderHistory() {
     const slug = h.slug || name.toLowerCase().replace(/ /g, "_").replace("of_", "").replace("__", "_");
     const topicLabel = TOPIC_LABEL[h.topic] || h.topic || "ทั่วไป";
     it.innerHTML = `
-      <img src="${CARD_IMG(slug)}" class="hs-card-img" alt="${name}">
+      <img src="${CARD_IMG(slug)}" class="hs-card-img" alt="${name}" onerror="this.style.display='none'">
       <div class="hs-info">
         <div class="hs-card-n">${name}</div>
         <div class="hs-meta">${fmtDate(h.date)}</div>

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pick-a-card.css?v=13">
+<link rel="stylesheet" href="/css/starvia-svg.css">
 </head>
 <body>
 
@@ -46,11 +47,11 @@
 
   <section class="scr scr-topic on" id="scrTopic">
     <header class="pac-hd">
-      <div class="pac-hd-tag">DAILY TAROT RITUAL</div>
+      <div class="pac-hd-tag">DAILY TAROT RITUAL · พิธีหยิบไพ่ประจำวัน (Streak &amp; ประวัติ)</div>
       <h1 class="pac-hd-t">ไพ่ประจำวันของคุณ</h1>
       <div class="pac-hd-d" id="dateLine">วันนี้ · <span id="todayText">—</span></div>
       <div class="dl"></div>
-      <p class="pac-hd-sub">ตั้งจิตให้นิ่ง เลือกเรื่องที่อยากรู้<br>ไพ่ 1 ใบจะเฉลยทางให้วันนี้</p>
+      <p class="pac-hd-sub">พิธีหยิบไพ่ประจำวัน (Streak &amp; ประวัติ) — ตั้งจิตให้นิ่ง เลือกเรื่องที่อยากรู้<br>ไพ่ 1 ใบจะเฉลยทางให้วันนี้</p>
     </header>
 
     <div class="qm-wrap">
@@ -150,6 +151,8 @@
       <div class="meter-tag" id="rvPosTag">✨ ดวงดีมาก — วันที่จักรวาลหนุน</div>
     </div>
 
+    <div class="sv-svg-wrap" id="rvFortuneWave"></div>
+
     <div class="rv-msg card" id="rvMsg">
       <div class="phd">คำทำนายวันนี้ · <span id="rvTopicLabel">การเงิน</span></div>
       <p id="rvReading">…</p>
@@ -170,7 +173,7 @@
 
     <!-- ปุ่ม mock (แชร์/เตือน) ตัดออกตามงาน t-021 — ห้าม ship ปุ่มหลอกหลัง paywall -->
     <div class="rv-actions">
-      <button class="btn btn-g" id="btnTrialSub" hidden>💜 ถูกใจไหม สมัคร 19฿ เปิดไพ่ทุกวัน</button>
+      <button class="btn btn-g" id="btnTrialSub" hidden>💜 ถูกใจไหม สมัคร 19฿/เดือน เปิดไพ่ 1 ใบ/วัน</button>
       <button class="btn btn-g" id="btnRvHome">← กลับหน้าแรก</button>
     </div>
     <div class="rv-note" id="rvNote">กลับมาหยิบใหม่ได้พรุ่งนี้นะคะ 💜</div>
@@ -199,13 +202,13 @@
   <section class="scr scr-gate" id="scrGate">
     <div class="gate-card">
       <div class="gate-lock">🔮</div>
-      <h2 class="gate-t">ไพ่จองสงวนไว้<br>ให้สมาชิก STARVIA เท่านั้น</h2>
+      <h2 class="gate-t">พิธีหยิบไพ่ประจำวัน (Streak &amp; ประวัติ)<br>สำหรับสมาชิก STARVIA</h2>
       <div class="dl"></div>
       <ul class="gate-ul">
-        <li>🃏 หยิบไพ่ทุกวัน ไม่จำกัด</li>
-        <li>📜 ประวัติย้อนหลัง 30 วัน</li>
-        <li>🔥 Streak สะสมความมงคล</li>
-        <li>📤 การ์ดแชร์ลง Facebook</li>
+        <li>🃏 หยิบไพ่ประจำวัน 1 ใบ/วัน (รีเซ็ต 07:00 น.)</li>
+        <li>📜 เก็บประวัติ 10 ใบล่าสุด ย้อนอ่านได้ทุกเมื่อ</li>
+        <li>🔥 Streak สะสมความมงคลต่อเนื่อง</li>
+        <li>📤 แชร์คำทำนายและประโยคประจำวัน</li>
       </ul>
       <div class="gate-price">
         <span class="gp-n">19</span>
@@ -285,6 +288,7 @@
 </footer>
 
 <script src="data/tarot-card-data.js?v=7"></script>
+<script src="/js/starvia-svg.js"></script>
 <script src="pick-a-card.js?v=20"></script>
 
 <!-- STARVIA senior-mode toggle bar (เหมือนหน้าแรก — สลับได้ตลอดเวลา) -->

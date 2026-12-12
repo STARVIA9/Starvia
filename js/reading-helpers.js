@@ -231,11 +231,11 @@ function buildWindfallLuckGuide(p, birthDate, dayOfWeek){
     direction: profile.direction,
     omen: profile.omen,
     ritualSteps: [
-      'หันหน้าไปทาง' + profile.direction + ' วาง ' + profile.offering + ' แล้วตั้งนะโม 3 จบ',
-      'เขียนเลข ' + luckyNumbers.join(' · ') + ' ลงกระดาษเล็ก ๆ พับเข้าหาตัว 3 ครั้ง แล้วพูดว่า “สาธุ ขอให้โชคที่เป็นของข้าพเจ้าเปิดทางมาอย่างปลอดภัย”',
-      'ก่อนซื้อ ให้ตั้งงบก่อนเสี่ยง ห้ามเพิ่มเงินตามอารมณ์ ถ้าใจร้อนให้หยุดทันที ถือว่าเจ้าที่เจ้าทางเตือนแล้ว'
+      'หันหน้าไปทาง' + profile.direction + ' วาง ' + profile.offering + ' แล้วหายใจลึก 3 ครั้งเพื่อปรับคลื่นใจให้สงบนิ่ง',
+      'เขียนเลข ' + luckyNumbers.join(' · ') + ' ลงกระดาษเล็ก ๆ พับเข้าหาตัว 3 ครั้ง แล้วตั้งเจตนาว่า “ขอให้พลังงานดีและโชคลาภจากจักรวาลเปิดทางมาอย่างราบรื่นปลอดภัย”',
+      'ก่อนซื้อ ให้ตั้งงบก่อนเสี่ยง ห้ามเพิ่มเงินตามอารมณ์ ถ้าใจร้อนให้หยุดทันที ถือเป็นสัญญาณเตือนให้ถอยมาตั้งหลัก'
     ],
-    mantra: 'โอม ศรีโชค ลาภะ มหาเฮง ' + planetName + ' เปิดทางทรัพย์ สาธุ',
+    mantra: 'พลังแห่งดวงดาว' + planetName + ' จงเปล่งประกาย เปิดทางแห่งความมั่งคั่งและโชคดีอย่างราบรื่น',
     avoid: 'งดซื้อเพราะประชดชีวิต งดตามเลขคนอื่นทั้งชุด และงดทุ่มเงินเกินงบ เพราะดวงเฮงชอบคนใจนิ่ง ไม่ชอบคนใจร้อน'
   };
 }
@@ -342,34 +342,34 @@ function buildMonthlyLifeMap(p, r, l, birthDate, today){
       };
       var domainActions = {
         career: [
-          'นั่งนิ่งกำหนดลมหายใจ 3 นาทีก่อนเริ่มงานทุกวัน — สมาธิเพิ่มพลังงานและความชัดเจน',
-          'ธรรมทาน: สอนความรู้ 1 เรื่องให้รุ่นน้อง/เพื่อนร่วมงาน — ธรรมทานชนะทานทั้งปวง',
-          'ถือจิตบริสุทธิ์ + ไม่พูดไม่ดี 1 วัน — วาจาดีเปิดทางงาน',
-          'ส่งพลังงานดีให้หัวหน้า/เพื่อนร่วมงานที่ขัดใจ 3 นาทีก่อนนอน — ลดเวร เปิดทางงาน'
+          'หายใจลึก 3 นาทีก่อนเริ่มงาน — ความนิ่งเพิ่มความชัดเจน',
+          'แบ่งปันความรู้ 1 เรื่องให้เพื่อนร่วมงาน — เปิดทางโอกาส',
+          'สื่อสารเชิงบวก + งดคำพูดบั่นทอน 1 วัน — เปิดทางงาน',
+          'ส่งพลังดีให้เพื่อนร่วมงาน 3 นาทีก่อนนอน — คลายตึงเครียด'
         ],
         money: [
-          'ให้อาหาร/น้ำดื่มกับคนที่ต้องการ 1 ครั้งวันนี้ — ทานเปิดกระแสทรัพย์ (ปัจจัย 4)',
-          'จดรายจ่ายทุกวัน 7 วัน — สติเรื่องเงิน = ปัญญาเรื่องเงิน',
-          'ถ้ามีของใหญ่อยากซื้อ รอ 7 วัน — ถือจิตบริสุทธิ์ ครบ 7 วันก่อนค่อยตัดสินใจ',
-          'ส่งพลังงานดีให้ตัวเอง: "ขอให้ข้าพเจ้ามีทรัพย์เพียงพอ" — 3 นาทีก่อนนอน'
+          'แบ่งปันอาหาร/น้ำดื่ม 1 ครั้งวันนี้ — เปิดกระแสความอุดมสมบูรณ์',
+          'จดรายจ่ายทุกวัน 7 วัน — สติเรื่องเงินช่วยคุมกระแสทรัพย์',
+          'รอ 7 วันก่อนซื้อของชิ้นใหญ่ — ทบทวนให้ใจนิ่งก่อนตัดสินใจ',
+          'ตั้งเจตนาดีเรื่องเงิน 3 นาทีก่อนนอน — เปิดทางความมั่นคง'
         ],
         windfall: [
-          'ให้ทาน 1 อย่างก่อนเสี่ยง — การให้เปิดทางโชคลาภจากจักรวาล',
-          'ตั้งงบเสี่ยงไว้ล่วงหน้า เมื่อถึงให้หยุดทันที — ศีลข้อ 5 รักษาสติ',
-          'วันที่จิตเข้มข้นถัดไป ' + (typeof getNextWanPhra === 'function' ? getNextWanPhra(new Date()).dateStr : 'เช็คปฏิทิน') + ' — ตั้งจิตเข้มข้น + ให้ทาน พลังงาน 100 เท่า',
-          'ถ้าฝันเห็นตัวเลข ให้จดไว้ก่อนตื่น แล้วทำบุญ 1 อย่างก่อนเสี่ยง'
+          'แบ่งปันสิ่งดี 1 อย่างก่อนเสี่ยง — เปิดทางโชคลาภจากจักรวาล',
+          'ตั้งงบเสี่ยงไว้ล่วงหน้า ถึงเป้าให้หยุด — สติคุ้มครองโชค',
+          'วันพลังจันทราถัดไป ' + (typeof getNextWanPhra === 'function' ? getNextWanPhra(new Date()).dateStr : 'เช็กปฏิทิน') + ' — ตั้งเจตนาดีเสริมพลังบวก',
+          'ฝันเห็นตัวเลขให้จดไว้ แล้วช่วยเหลือคนรอบตัว 1 อย่างก่อนเสี่ยง'
         ],
         relationship: [
-          'ส่งพลังงานดีให้คนรัก 3 นาทีก่อนนอน: "สุขิตา โหนตุ — ขอให้เขามีความสุข"',
-          'ฟังก่อนตอบ หยุด 1 ลมหายใจก่อนพูด — สตินำวาจา ลดกรรมทางวาจา',
-          'ถ้าขัดใจกัน ส่งพลังงานดีให้คนนั้น 3 นาที — ลดเวร เปิดทางรัก',
-          'ชม/ขอบคุณคนใกล้ตัว 1 คนอย่างจริงใจวันนี้ — เมตตาเริ่มจากคำพูดง่ายๆ'
+          'ส่งพลังดีให้คนรัก 3 นาทีก่อนนอน — ขอให้เขามีความสุขปลอดภัย',
+          'ฟังก่อนตอบ หยุด 1 ลมหายใจ — สตินำวาจา ลดรอยร้าวคำพูด',
+          'ส่งพลังดีให้คนที่ขัดใจ 3 นาที — คลายปมในใจ เปิดทางรัก',
+          'ชม/ขอบคุณคนใกล้ตัว 1 คนอย่างจริงใจ — ความอบอุ่นเริ่มจากคำพูด'
         ],
         health: [
-          'นั่งนิ่งกำหนดลมหายใจ 5 นาทีก่อนนอน — การหายใจช้าๆ ช่วยให้จิตนิ่งและหลับลึก',
-          'เดินช้าๆ 10 นาที — การเดินอย่างมีสติช่วยให้จิตนิ่ง รู้สึกเท้าแตะพื้นทีละก้าว',
-          'นอนก่อน 4 ทุ่ม 7 วันติด — วินัย = ศีล ดูแลกาย = ดูแลธรรม',
-          'ถือจิตบริสุทธิ์ เต็มวัน — ศีลคือรากฐานของสุขภาพทั้งกายและใจ'
+          'กำหนดลมหายใจ 5 นาทีก่อนนอน — ช่วยให้ใจนิ่งและหลับลึก',
+          'เดินช้าๆ 10 นาทีอย่างมีสติ — รู้สึกเท้าแตะพื้นทีละก้าว',
+          'นอนก่อน 4 ทุ่ม 7 วันติด — วินัยคือพลังดูแลสมดุลชีวิต',
+          'พักใจจากเรื่องรบกวนเต็มวัน — ความสงบคือฐานของสุขภาพดี'
         ]
       };
       var omenPool = {
@@ -443,58 +443,49 @@ function buildMonthlyLifeMap(p, r, l, birthDate, today){
 
 function buildCoupleCompatibilityHtml(myElement) {
   if (typeof COUPLE_COMPATIBILITY === 'undefined') return '';
-  var html = '<div class="cc-card">';
-  html += '<div class="cc-title">✦ ตารางความเข้ากันได้ของธาตุ ✦</div>';
-  html += '<div class="cc-subtitle" style="text-align:center;color:var(--tx2);font-size:12px;margin-bottom:12px">แตะเซลล์เพื่อดูรายละเอียด · เซลล์สีทอง = ธาตุของคุณ</div>';
-  var elements = ['ไฟ','น้ำ','ลม','ดิน'];
-  var elementEmoji = {'ไฟ':'🔥','น้ำ':'🌊','ลม':'💨','ดิน':'🌍'};
-  // Header row
-  html += '<table class="cc-table"><thead><tr><th></th>';
-  elements.forEach(function(e) { html += '<th>' + (elementEmoji[e]||'') + ' ' + e + '</th>'; });
-  html += '</tr></thead><tbody>';
-  elements.forEach(function(e1) {
-    html += '<tr><th>' + (elementEmoji[e1]||'') + ' ' + e1 + '</th>';
-    elements.forEach(function(e2) {
-      var key = e1 + '-' + e2;
-      var pair = COUPLE_COMPATIBILITY[key];
-      var word = pair ? (pair.love || '-') : '-';
-      var isMyPair = (e1 === myElement || e2 === myElement);
-      var cls = isMyPair ? 'cc-cell cc-highlight' : 'cc-cell';
-      var title = pair ? (pair.love || '') + ' · ' + (pair.warning || '') + '\n' + (pair.meaning || '') : '';
-      html += '<td class="' + cls + '" title="' + escapeHTML(title) + '" onclick="showCcDetail(this)" data-pair="' + key + '">' + escapeHTML(word) + '</td>';
-    });
-    html += '</tr>';
+  var baseElement = myElement || 'ไฟ';
+  var elements = ['ไฟ', 'น้ำ', 'ลม', 'ดิน'];
+  var elementEmoji = { 'ไฟ': '🔥', 'น้ำ': '🌊', 'ลม': '💨', 'ดิน': '🌍' };
+  var ranked = [];
+  elements.forEach(function(other) {
+    var key1 = baseElement + '-' + other;
+    var key2 = other + '-' + baseElement;
+    var pair = COUPLE_COMPATIBILITY[key1] || COUPLE_COMPATIBILITY[key2];
+    if (!pair) return;
+    ranked.push({ other: other, pair: pair, score: pair.score || 0, isSelf: other === baseElement });
   });
-  html += '</tbody></table>';
+  ranked.sort(function(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.isSelf ? 1 : -1;
+  });
+  var top3 = ranked.slice(0, 3);
 
-  // Detail panel (hidden by default, shown on click)
-  html += '<div id="cc-detail-panel" class="cc-detail" style="display:none">';
-  html += '<div class="cc-detail-title"></div>';
-  html += '<div class="cc-detail-body"></div>';
-  html += '<div class="cc-detail-close" onclick="closeCcDetail()">✕ ปิด</div>';
+  var html = '<div class="cc-card cc-top3-card">';
+  html += '<div class="cc-title">✦ ธาตุคู่สมพงษ์ Top 3 สำหรับธาตุ' + escapeHTML(baseElement) + ' ✦</div>';
+  html += '<div class="cc-subtitle" style="text-align:center;color:var(--tx2);font-size:12px;margin-bottom:14px">สรุป 3 ธาตุที่เคมีเข้ากับคุณมากที่สุด พร้อมแนวทางเสริมความสัมพันธ์</div>';
+
+  html += '<div class="cc-my-pairs">';
+  top3.forEach(function(item, idx) {
+    var other = item.other;
+    var pair = item.pair;
+    var scoreColor = item.score >= 80 ? '#34d399' : item.score >= 65 ? '#d4af37' : '#f59e0b';
+    html += '<div class="cc-pair-row cc-top-item">'
+      + '<div class="cc-pair-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
+      + '<div class="cc-pair-label"><span class="cc-rank-badge" style="display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(212,175,55,0.16);color:#d4af37;font-size:11px;font-weight:700;margin-right:6px">อันดับ ' + (idx + 1) + '</span>'
+      + (elementEmoji[baseElement] || '') + ' ' + escapeHTML(baseElement) + ' × ' + (elementEmoji[other] || '') + ' ' + escapeHTML(other) + '</div>'
+      + '<div class="cc-pair-score" style="color:' + scoreColor + ';font-weight:700">' + escapeHTML(String(item.score)) + '% · ' + escapeHTML(pair.love || '') + '</div>'
+      + '</div>'
+      + '<div class="cc-pair-meaning">' + escapeHTML(pair.meaning || '') + '</div>'
+      + (pair.warning ? '<div class="cc-pair-warning">⚠️ จุดระวัง: ' + escapeHTML(pair.warning) + '</div>' : '')
+      + '<div class="cc-pair-advice">💡 ' + escapeHTML(pair.advice || '') + '</div>'
+      + '</div>';
+  });
   html += '</div>';
 
-  // Show user's element pairs detail below
-  if (myElement) {
-    html += '<div class="cc-my-pairs">';
-    html += '<div class="cc-my-title">✨ ธาตุ ' + (elementEmoji[myElement]||'') + ' ' + myElement + ' เข้ากันกับธาตุไหน?</div>';
-    elements.forEach(function(other) {
-      if (other === myElement) return;
-      var key1 = myElement + '-' + other;
-      var key2 = other + '-' + myElement;
-      var pair = COUPLE_COMPATIBILITY[key1] || COUPLE_COMPATIBILITY[key2];
-      if (!pair) return;
-      var scoreColor = pair.score >= 80 ? '#4CAF50' : pair.score >= 65 ? '#C9A227' : '#FF9800';
-      html += '<div class="cc-pair-row">';
-      html += '<div class="cc-pair-label">' + (elementEmoji[myElement]||'') + ' ' + myElement + ' × ' + (elementEmoji[other]||'') + ' ' + other + '</div>';
-      html += '<div class="cc-pair-score" style="color:' + scoreColor + '">' + escapeHTML(pair.love || '') + '</div>';
-      html += '<div class="cc-pair-meaning">' + escapeHTML(pair.meaning || '') + '</div>';
-      if (pair.warning) html += '<div class="cc-pair-warning">⚠️ ' + escapeHTML(pair.warning) + '</div>';
-      html += '<div class="cc-pair-advice">💡 ' + escapeHTML(pair.advice || '') + '</div>';
-      html += '</div>';
-    });
-    html += '</div>';
-  }
+  html += '<div class="cc-cta-group" style="display:flex;flex-direction:column;gap:10px;margin-top:16px;align-items:center">'
+    + '<button type="button" class="cta-btn cc-mode1-btn" data-action="go-mode-1" onclick="if(typeof setMode===\'function\'){setMode(1);window.scrollTo({top:0,behavior:\'smooth\'});}else{var b=document.getElementById(\'mn1\');if(b)b.click();}">💞 เช็กดวงสมพงษ์คู่ของคุณแบบละเอียด (โหมดดูดวงคู่) →</button>'
+    + '<a href="/quiz.html" class="cc-quiz-link" style="font-size:13px;color:var(--g,#d4af37);text-decoration:underline;text-underline-offset:4px">✦ ธาตุวันเกิด vs ธาตุนิสัยจริง ตรงกันไหม? ทำแบบทดสอบธาตุ →</a>'
+    + '</div>';
 
   html += '</div>';
   return html;

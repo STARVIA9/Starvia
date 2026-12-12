@@ -48,11 +48,14 @@ const jsFiles = [
   'js/toc-navigation.js',
   'js/v4-zodiac-wheel.js',
   'js/v4-swipe-deck.js',
+  'js/starvia-svg.js',
 ];
 
 // Other static files (no hash needed)
 const otherFiles = [
   'css/tarot.css',
+  'css/starvia-svg.css',
+  'js/starvia-svg.js',
   'analytics.html',
   'agent-docs.md',
   'assets/html2canvas.min.js',

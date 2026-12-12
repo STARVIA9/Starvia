@@ -269,7 +269,7 @@ describe('Couple mode rendering', () => {
     context.renderCouple('ดาว', pa, ra, ra, 0, 0, 'ฟ้า', pb, rb, rb, 1, 1, coupleUi(), RA2, '1998-04-12', '2000-09-20');
 
     const output = dom.window.document.getElementById('r1').innerHTML;
-    expect(output).toContain('จังหวะรัก + เจอที่ไหน');
+    expect(output).toContain('จังหวะรัก &amp; พิมพ์เขียวความสัมพันธ์');
     expect(output).toContain('จังหวะเปิดเด่น');
     expect(output).toContain('หลุมพรางเดียวที่ต้องระวัง');
     expect(output).toContain('อ้างอิงเชิงระบบ');
@@ -437,6 +437,138 @@ describe('Couple mode rendering', () => {
     expect(saved.n1a).toBeUndefined();
     expect(saved.d1a).toBeUndefined();
     expect(saved.n0).toBe('X');
+  });
+
+  it('consolidates Mode 1 Couple into 3 top-level cards, exposes openness & premiumPlan, and nests conversion CTA for free users', () => {
+    const dom = new JSDOM('<!doctype html><div id="r1"></div>');
+    const pa = planet('อาทิตย์', 'ไฟ', 0);
+    const pb = planet('พุธ', 'ลม', 1);
+    const ra = sign('เมษ', '♈', 0);
+    const rb = sign('เมถุน', '♊', 2);
+    const RA2 = [ra, rb];
+
+    // Free view: no top-level .conversion-cta child
+    const freeCtx = loadContext(dom, {
+      getPL: () => [pa, pb],
+      ELC: [[80, 90], [90, 80]],
+      PLC: [[80, 85], [85, 80]],
+      getELD: () => [['ไฟเจอไฟ', 'ไฟเจอลม'], ['ลมเจอไฟ', 'ลมเจอลม']],
+      rasiAngle: () => [85, 'มุมดี'],
+      isPremiumUnlocked: () => false,
+    });
+    freeCtx.renderCouple('ดาว', pa, ra, ra, 0, 0, 'ฟ้า', pb, rb, rb, 1, 1, coupleUi(), RA2, '1998-04-12', '2000-09-20');
+    expect(dom.window.document.querySelector('#r1 > .conversion-cta')).toBeNull();
+    expect(dom.window.document.querySelector('#r1 > .matrix-card .conversion-cta')).toBeTruthy();
+
+    // Premium view: exactly 3 main cards (matrix-card, love-destiny-card, love-five-card)
+    const premCtx = loadContext(dom, {
+      getPL: () => [pa, pb],
+      ELC: [[80, 90], [90, 80]],
+      PLC: [[80, 85], [85, 80]],
+      getELD: () => [['ไฟเจอไฟ', 'ไฟเจอลม'], ['ลมเจอไฟ', 'ลมเจอลม']],
+      rasiAngle: () => [85, 'มุมดี'],
+      isPremiumUnlocked: () => true,
+    });
+    vm.runInContext(fs.readFileSync(path.resolve('data/love-five-layers.js'), 'utf8'), premCtx);
+    premCtx.renderCouple('ดาว', pa, ra, ra, 0, 0, 'ฟ้า', pb, rb, rb, 1, 1, coupleUi(), RA2, '1998-04-12', '2000-09-20');
+
+    const r1 = dom.window.document.getElementById('r1');
+    expect(r1.querySelectorAll(':scope > .matrix-card, :scope > .love-destiny-card, :scope > .love-five-card').length).toBe(3);
+    expect(r1.querySelector(':scope > .love-destiny-card .action-plan-card')).toBeTruthy();
+    expect(r1.innerHTML).toContain('ระดับจังหวะเปิดใจของคู่นี้');
+    expect(r1.innerHTML).toContain('แผนขยับความสัมพันธ์ 3 ขั้น');
+    expect(r1.innerHTML).toContain('15 นาที');
+    expect(r1.innerHTML).toContain(premCtx.LOVE_FIVE_LAYERS.inviteTime.slice(0, 30));
+  });
+
+  it('binds each of the 5 love layers to its own sub-score independently', () => {
+    const dom = new JSDOM('<!doctype html><div id="r1"></div>');
+    const pa = planet('อาทิตย์', 'ไฟ', 0);
+    const pb = planet('พุธ', 'ลม', 1); // different element -> layer 3 (wound) = gentle
+    const ra = sign('เมษ', '♈', 0);
+    const rb = sign('กรกฎ', '♋', 3);
+    const RA2 = [ra, rb];
+    const context = loadContext(dom, {
+      getPL: () => [pa, pb],
+      ELC: [[80, 90, 80, 60], [90, 80, 70, 85], [80, 70, 80, 80], [60, 85, 80, 80]],
+      PLC: [[80, 85], [85, 80]],
+      getELD: () => [['', 'ไฟเจอลม'], ['ลมเจอไฟ', '']],
+      rasiAngle: () => [75, 'มุมท้าทาย'], // angS = 75 (< 78 -> layer 0 gentle), while elS = 90 (>= 75 -> layer 4 strong)
+      isPremiumUnlocked: () => true,
+    });
+    vm.runInContext(fs.readFileSync(path.resolve('data/love-five-layers.js'), 'utf8'), context);
+
+    context.renderCouple('A', pa, ra, ra, 0, 0, 'B', pb, rb, rb, 1, 1, coupleUi(), RA2, '1995-05-01', '1996-08-12', false);
+
+    const layers = dom.window.document.querySelectorAll('#r1 details.five-layer');
+    expect(layers.length).toBe(5);
+    expect(layers[0].querySelector('.five-layer-badge').textContent).toContain('ค่อยๆ ปรับ'); // angS 75 < 78
+    expect(layers[3].querySelector('.five-layer-badge').textContent).toContain('ค่อยๆ ปรับ'); // pa.ei !== pb.ei
+    expect(layers[4].querySelector('.five-layer-badge').textContent).toContain('เข้าขาดี');   // elS 90 >= 75
+  });
+
+  it('renders all 5 Mode 1 StarviaSVG charts inside .sv-svg-wrap when StarviaSVG is available', () => {
+    const dom = new JSDOM('<!doctype html><div id="r1"></div>');
+    const pa = planet('อาทิตย์', 'ไฟ', 0);
+    const pb = planet('พุธ', 'ลม', 1);
+    const ra = sign('เมษ', '♈', 0);
+    const rb = sign('เมถุน', '♊', 2);
+    const RA2 = [ra, rb];
+    const context = loadContext(dom, {
+      getPL: () => [pa, pb],
+      ELC: [[80, 90], [90, 80]],
+      PLC: [[80, 85], [85, 80]],
+      getELD: () => [['', 'ไฟเจอลม'], ['ลมเจอไฟ', '']],
+      rasiAngle: () => [85, 'มุมดี'],
+      isPremiumUnlocked: () => true,
+    });
+    vm.runInContext(fs.readFileSync(path.resolve('js/starvia-svg.js'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.resolve('data/love-five-layers.js'), 'utf8'), context);
+
+    context.renderCouple('A', pa, ra, ra, 0, 0, 'B', pb, rb, rb, 1, 1, coupleUi(), RA2, '1998-04-12', '2000-09-20', true);
+    const coupleSvgs = dom.window.document.querySelectorAll('#r1 .sv-svg-wrap svg');
+    expect(coupleSvgs.length).toBe(4); // synastryOrbit, loveTimingWave, threeStepArc, fiveLayerRings
+
+    context.renderSingleLoveOpportunity('A', pa, ra, ra, 0, 0, coupleUi(), [ra, rb], '1998-04-12');
+    const singleSvgs = dom.window.document.querySelectorAll('#r1 .sv-svg-wrap svg');
+    expect(singleSvgs.length).toBe(1); // singleLoveCompass
+    expect(dom.window.document.querySelectorAll('#r1 > .single-love-card').length).toBe(1);
+  });
+
+  it('caches in-flight lottery fetch promise and fixes #g2 / Sagittarius / Libra P0 bugs', async () => {
+    const dom = new JSDOM('<!doctype html><div id="lottery-results-section"></div><select id="g2"><option value="ชาย">ชาย</option></select><input id="n2" value="ทดสอบ"><input id="d2" value="1995-01-01">');
+    let fetchCalls = 0;
+    const context = loadContext(dom, {
+      fetch: () => {
+        fetchCalls += 1;
+        return Promise.resolve({
+          json: () => Promise.resolve({
+            available: true,
+            firstPrize: '272375',
+            displayDate: { date: '01', month: '12', year: '2026' },
+            last3f: ['111'],
+            last3b: ['222'],
+            last2: ['75'],
+          }),
+        });
+      },
+    });
+    context.loadLotteryResults();
+    context.loadLotteryResults();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchCalls).toBe(1);
+    expect(dom.window.document.getElementById('lottery-results-section').innerHTML).toContain('272375');
+
+    // Verify CLEAR_FIELDS uses g2 (not g2x)
+    expect(context.CLEAR_FIELDS[2]).toContain('g2');
+    expect(context.CLEAR_FIELDS[2]).not.toContain('g2x');
+
+    // Verify app.js Sagittarius element = 0 (Fire) & Libra = ตุลย์ & FIELDS has g2
+    const appSource = fs.readFileSync(path.resolve('app.js'), 'utf8');
+    expect(appSource).toMatch(/\{n:'ธนู'[^}]*el:0/);
+    expect(appSource).toMatch(/\{n:'Sagittarius'[^}]*el:0/);
+    expect(appSource).toMatch(/\{n:'ตุลย์'/);
+    expect(appSource).not.toContain('"g2x"');
   });
 
 });

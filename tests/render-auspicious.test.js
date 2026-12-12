@@ -50,6 +50,7 @@ describe('Auspicious mode rendering', () => {
   it('renders auspicious day grid with all 7 days', () => {
     const dom = new JSDOM('<!doctype html><div id="r2"></div>');
     const context = loadContext(dom, {
+      isPremiumUnlocked: () => true,
       PLC: [
         [85, 70, 60, 90, 75, 80, 65],
         [70, 85, 80, 65, 90, 60, 75],
@@ -61,12 +62,11 @@ describe('Auspicious mode rendering', () => {
       ],
     });
     const p = planet();
-    const routines = { 'ไฟ': [{ t: '06:00', d: 'ตื่น' }] };
 
     context.renderAusp('สมชาย', p, 0, auspiciousUi());
 
     const output = dom.window.document.getElementById('r2').innerHTML;
-    expect(output).toContain('ปฏิทินวันมงคล');
+    expect(output).toContain('ปฏิทิน 7 วันมงคลเฉพาะคุณ');
     expect(output).toContain('อาทิตย์');
     expect(output).toContain('จันทร์');
     expect(output).toContain('เสาร์');
@@ -238,5 +238,59 @@ describe('Auspicious mode personal upgrades', () => {
     const output = dom.window.document.getElementById('r2').innerHTML;
     expect(output).toContain('&lt;script&gt;');
     expect(dom.window.document.querySelector('.ausp-header-card script')).toBeNull();
+  });
+
+  it('consolidates Mode 2 into 4 top-level cards and unifies Sunday-born Tuesday score (< 70) with zero contradiction', () => {
+    const dom = new JSDOM('<!doctype html><div id="r2"></div>');
+    const context = loadContext(dom, {
+      isPremiumUnlocked: () => true,
+      PLC: PLC_DATA,
+    });
+    vm.runInContext(fs.readFileSync(path.resolve('data/auspicious-timing.js'), 'utf8'), context);
+
+    // Sunday-born (pw = 0, Fire)
+    context.renderAusp('สมชาย', planet('อาทิตย์', 'ไฟ'), 0, auspiciousUi());
+    const r2 = dom.window.document.getElementById('r2');
+
+    // Exactly 4 top-level cards (ausp-energy-card, ausp-week-card, cosmic-routine-card, ausp-vinai-card)
+    const topCards = r2.querySelectorAll(':scope > .ausp-energy-card, :scope > .ausp-week-card, :scope > .cosmic-routine-card, :scope > .ausp-vinai-card');
+    expect(topCards.length).toBe(4);
+    expect(r2.querySelectorAll(':scope > .ausp-header-card').length).toBe(0);
+    expect(r2.querySelector('.ausp-energy-card .ausp-header-card')).toBeTruthy();
+
+    // Sunday-born Tuesday (index 2): BOTH ausp-week grid AND dayTable must agree on ระวัง + score < 70
+    const weekDays = context.AUSPICIOUS_TIMING.evaluateWeek(0, 'ไฟ', 2);
+    expect(weekDays[2].dayName).toBe('อังคาร');
+    expect(weekDays[2].rating).toBe('ระวัง');
+    expect(weekDays[2].score).toBeLessThan(70);
+    expect(weekDays[2].badgeLabel).toContain('ระวัง');
+
+    const awcDays = r2.querySelectorAll('.awc-grid .awc-day');
+    expect(awcDays[2].textContent).toContain('อังคาร');
+    expect(awcDays[2].textContent).toContain('ระวัง');
+    const tableRows = r2.querySelectorAll('.ausp-week-card .at-table tbody tr');
+    expect(tableRows[2].textContent).toContain('อังคาร');
+    expect(tableRows[2].textContent).toContain('ระวัง');
+
+    // Hidden wedding & business data exposed in Card 3
+    expect(r2.innerHTML).toContain('ฤกษ์เปิดร้าน');
+    expect(r2.innerHTML).toContain('ฤกษ์มงคลสมรส');
+  });
+
+  it('renders all 5 Mode 2 StarviaSVG charts inside .sv-svg-wrap without Buddhist terms', () => {
+    const dom = new JSDOM('<!doctype html><div id="r2"></div>');
+    const context = loadContext(dom, {
+      isPremiumUnlocked: () => true,
+      PLC: PLC_DATA,
+    });
+    vm.runInContext(fs.readFileSync(path.resolve('data/auspicious-timing.js'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.resolve('js/starvia-svg.js'), 'utf8'), context);
+
+    context.renderAusp('สมชาย', planet('อาทิตย์', 'ไฟ'), 0, auspiciousUi());
+    const svgs = dom.window.document.querySelectorAll('#r2 .sv-svg-wrap svg');
+    expect(svgs.length).toBe(5); // auspEnergyGauge, weeklyAuraStrip, bioClock24h, rusikEnneagram, directionMandala
+
+    const output = dom.window.document.getElementById('r2').innerHTML;
+    expect(output).not.toMatch(/ศีล|ทำบุญ|ปลุกเสก|สะเดาะเคราะห์|ธรรมทาน|นิททุกโข|ไตรลักษณ์/);
   });
 });

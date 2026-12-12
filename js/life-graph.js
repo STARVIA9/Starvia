@@ -138,7 +138,7 @@ var PHASE_LABEL_POOLS = [
   ['ทดสอบโลก', 'ลองเชิง', 'ประลองกำลัง', 'วัดดวง', 'ทดสอบฝีมือ', 'ลงสนาม'],
   ['ตั้งหลักปักฐาน', 'เก็บเกี่ยวผล', 'รวบรวมกำลัง', 'สร้างหลัก', 'ประคองตัว', 'มั่นคง'],
   ['ทะยานขึ้น', 'เบ่งบาน', 'สร้างตัว', 'ถึงจุดพีค', 'ผลิดอกออกผล', 'รุ่งเรือง'],
-  ['ส่งต่อปัญญา', 'แบ่งปัน', 'ถ่ายทอด', 'ทิ้งมรดก', 'เมตตาธรรม', 'ภูมิปัญญา']
+  ['ส่งต่อปัญญา', 'แบ่งปัน', 'ถ่ายทอด', 'ทิ้งมรดก', 'ส่งต่อพลังบวก', 'ภูมิปัญญา']
 ];
 
 var PHASE_INSIGHT_POOLS = [
@@ -300,6 +300,22 @@ function buildLifeGraphHtmlV2(graph) {
     + '<span class="lg-current-detail">อายุ ' + graph.currentAge + ' ปี · Energy ' + graph.currentEnergy + '/100</span>'
     + '</div>';
 
+  if (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.lifeArcSpline === 'function') {
+    var arcPoints = (graph.phases || []).map(function(ph) {
+      return {
+        age: Math.round((ph.from + Math.min(84, ph.to)) / 2),
+        score: ph.energy,
+        label: ph.label
+      };
+    });
+    html += '<div class="sv-svg-wrap">' + window.StarviaSVG.lifeArcSpline({
+      points: arcPoints,
+      pivotAges: graph.pivotAges || [],
+      currentAge: graph.currentAge,
+      periods: (graph.phases || []).map(function(ph) { return ph.label; })
+    }) + '</div>';
+  }
+
   // Phase labels above bars
   html += '<div class="lg-phase-labels">';
   for (var i = 0; i < graph.phases.length; i++) {
@@ -392,7 +408,7 @@ var DOMAIN_CONTENT = {
       current: ['ดวงโชคยังไม่เปิดเต็มที่ อย่าฝืน มีเกณฑ์ดีขึ้นเมื่อหยุดไล่ล่า',
                'ช่วงนี้ดวงเตือนเรื่องเสี่ยงโชคและพนัน โอกาสเสียมากกว่าได้ เก็บแรงไว้ก่อน'],
       warning: ['งดพนันทุกชนิดช่วงนี้', 'อย่าเชื่อคำชวนลงทุนที่หวานเกินจริง', 'ระวังคนมาหลอกเรื่องหวยเลขเด็ด'],
-      remedy: ['เอาเงินที่จะเสี่ยงไปออมแทน', 'ทำบุญเล็กๆ เสริมใจ', 'มีสติก่อนควักจ่ายทุกครั้ง']
+      remedy: ['เอาเงินที่จะเสี่ยงไปออมแทน', 'แบ่งปันสิ่งดีๆ เพื่อเสริมพลังใจ', 'มีสติก่อนควักจ่ายทุกครั้ง']
     }
   },
   money: {
@@ -511,13 +527,13 @@ var DHAMMA_REMEDY_CONTENT = {
   luck: {
     cause: 'รากเหตุของโชคติดขัดคือใจร้อนอยากได้ไว',
     fix: 'ให้ก่อนรับทีหลัง ไม่กู้มาเสี่ยง',
-    boost: 'ทำทานเล็กๆ แล้วตั้งงบเสี่ยงที่เสียได้จริง',
-    practice: 'ภารกิจ 7 วัน: จดเลขที่เจอซ้ำ ทำทาน 1 ครั้งไม่หวังผล'
+    boost: 'แบ่งปันสิ่งดีๆ รอบตัว แล้วตั้งงบเสี่ยงที่เสียได้จริง',
+    practice: 'ภารกิจ 7 วัน: จดเลขที่เจอซ้ำ แบ่งปันให้คนรอบตัว 1 ครั้งโดยไม่หวังผล'
   },
   money: {
     cause: 'รากเหตุของเงินรั่วคือจ่ายตามอารมณ์ ไม่เห็นตัวเลขจริง',
     fix: 'หยุดหนี้ฟุ่มเฟือย รู้ตัวก่อนจ่าย แยกเงินจำเป็นก่อน',
-    boost: 'แบ่งใช้ ออม ลงทุน ทำทานจากกำไรไม่ใช่หนี้',
+    boost: 'แบ่งใช้ ออม ลงทุน และแบ่งปันจากกำไรไม่ใช่หนี้',
     practice: 'ภารกิจ 7 วัน: จดรายจ่ายทุกบาท ตัดรายจ่ายรั่ว 1 อย่าง'
   },
   health: {

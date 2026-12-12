@@ -57,10 +57,12 @@ function go1(){
           return;
         }
         var nb=document.getElementById('n1b').value||def[1];
-        var tb=document.getElementById('t1b').value||'06:00';
+        var taRaw=document.getElementById('t1a')?document.getElementById('t1a').value:'';
+        var tbRaw=document.getElementById('t1b')?document.getElementById('t1b').value:'';
+        var tb=tbRaw||'06:00';
         var pb=PL2[new Date(db).getDay()];
         var rib=getRasi(db), lib=getLagna(db,tb);
-        renderCouple(na,pa,RA2[ria],RA2[lia],ria,lia,nb,pb,RA2[rib],RA2[lib],rib,lib,u,RA2,da,db);
+        renderCouple(na,pa,RA2[ria],RA2[lia],ria,lia,nb,pb,RA2[rib],RA2[lib],rib,lib,u,RA2,da,db,Boolean(taRaw&&tbRaw));
         var r1 = document.getElementById('r1');
         if(r1) {
           var targetY = r1.getBoundingClientRect().top + window.scrollY - 20;
@@ -229,12 +231,37 @@ function buildSingleLoveOpportunityModel(dateA, pa, ra, la, ria, lia, RA2){
   };
 }
 
+function renderCoupleSvg(methodName, opts){
+  var svg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG[methodName] === 'function')
+    ? window.StarviaSVG[methodName](opts)
+    : '';
+  return svg ? '<div class="sv-svg-wrap">' + svg + '</div>' : '';
+}
+
+function buildTimingWavePoints(win){
+  var base = (win && typeof win.start === 'number') ? win.start : 24;
+  var pts = [];
+  for(var i = 0; i < 7; i++){
+    var dist = Math.abs(i - 3);
+    var shift = ((base + i * 3) % 9) - 4;
+    var val = Math.max(38, Math.min(96, 88 - dist * 11 + shift));
+    pts.push(val);
+  }
+  return pts;
+}
+
 function renderSingleLoveOpportunity(na,pa,ra,la,ria,lia,u,RA2,dateA){
   var wrap=document.getElementById('r1');
   na = escapeHTML(na);
   var model = buildSingleLoveOpportunityModel(dateA, pa, ra, la, ria, lia, RA2);
-  // Couple mode is fully unlocked (per user decision 2026-06-07) —
-  // premium plan always renders. No lock overlay, no teaser, no paywall.
+  // Option A: ฟรีดูภาพรวมและราศีที่มีแนวโน้มเข้ามา, แผนเปิดทางความรัก 3 ขั้นล็อค Premium
+  var singleCompassSvg = renderCoupleSvg('singleLoveCompass', {
+    userRasiIdx: ria,
+    partnerRasiIdx: model.partnerSignIndex,
+    partnerEl: model.partnerElement,
+    monthHint: model.monthHint,
+    chance: model.chance
+  });
   var loveTimingHtml = '<div class="love-destiny-premium">'
     + '<div class="ld-section-title">แผนเปิดทางความรัก 3 ขั้น</div>'
     + '<ol>'
@@ -248,6 +275,7 @@ function renderSingleLoveOpportunity(na,pa,ra,la,ria,lia,u,RA2,dateA){
     + '<div class="ld-kicker">Single Love Timing</div>'
     + '<div class="ld-title">💖 โอกาสเจอคู่ของคุณ</div>'
     + '<div class="ld-summary"><strong>' + na + '</strong> ยังไม่ต้องมีข้อมูลอีกฝ่าย ก็อ่านจังหวะรักจากดวงตัวเองได้ — ช่วงเด่นคือ <span>' + escapeHTML(model.window.label) + '</span></div>'
+    + singleCompassSvg
     + '<div class="ld-grid">'
     + '<div class="ld-box"><small>โอกาสเปิดใจ/เจอคนใหม่</small><strong>' + escapeHTML(scoreWord(model.chance)) + '</strong><p>เด่นเป็นพิเศษช่วง ' + escapeHTML(model.monthHint) + ' ของรอบปีที่จังหวะรักเปิด</p></div>'
     + '<div class="ld-box"><small>มีแนวโน้มเจอที่ไหน</small><p>' + escapeHTML(model.channel) + '</p><p>✦ บรรยากาศที่น่าเจอ: <strong class="' + model.partnerTel + '">' + escapeHTML(model.mood) + '</strong></p></div>'
@@ -264,53 +292,109 @@ function renderSingleLoveOpportunity(na,pa,ra,la,ria,lia,u,RA2,dateA){
         '✦ ปลดล็อกแผนความรัก ✦'
       ))
     + '<div class="ld-ref">' + escapeHTML(model.reference) + '</div>'
+    + '<div class="ld-note" style="margin-top:10px;">🔭 ถ้าอยากดูดวงตัวเองล้วนๆ ไม่เกี่ยวกับความรัก กดปุ่ม "ดูแค่ดวงตัวเอง" ด้านล่างได้เลย</div>'
     + '</div>'
-    + '<div class="ld-note">🔭 ถ้าอยากดูดวงตัวเองล้วนๆ ไม่เกี่ยวกับความรัก กดปุ่ม "ดูแค่ดวงตัวเอง" ด้านล่างได้เลย</div>'
     + '<div class="rbt"><button class="rbtn" data-action="reset-mode" data-mode="1">' + (u.r1 || 'เริ่มใหม่') + '</button> <button class="rbtn rbtn-clear" data-action="clear-mode" data-mode="1">🗑 ล้างข้อมูล</button> <button class="rbtn" onclick="document.getElementById(\'mn0\').click()">✦ ดูแค่ดวงตัวเอง</button></div>';
 }
 
-function buildLoveDestinyCard(model, na, nb){
-  // การ์ด 2/3: จังหวะรัก + เจอที่ไหน (เล่าเรื่องเดียว — แผนกับหลุมพรางย้ายไปการ์ด 3)
+function buildLoveDestinyAndBlueprintCard(model, na, nb, pa, pb, dharma, pitfallOne){
+  // การ์ด 2/3: จังหวะรัก + พิมพ์เขียวความสัมพันธ์ (รวม love-destiny-card + action-plan-card เป็นการ์ดเดียว)
+  var timingWaveSvg = renderCoupleSvg('loveTimingWave', {
+    wa: buildTimingWavePoints(model.wa),
+    wb: buildTimingWavePoints(model.wb),
+    hasOverlap: model.hasOverlap,
+    coupleLabel: model.coupleLabel,
+    colorA: (pa && pa.c) || '#f472b6',
+    colorB: (pb && pb.c) || '#d4af37'
+  });
+  var threeStepSvg = renderCoupleSvg('threeStepArc', {
+    colorA: (pa && pa.c) || '#f472b6',
+    colorB: (pb && pb.c) || '#d4af37'
+  });
+  var opennessScale = (Math.max(0, Math.min(100, model.openness || 70)) / 100).toFixed(2);
+  var opennessHtml = '<div class="ld-openness-box" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(232,160,207,0.18);">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;">'
+    + '<span>✨ ระดับจังหวะเปิดใจของคู่นี้</span>'
+    + '<strong style="color:#f5d0e8;">' + escapeHTML(scoreWord(model.openness)) + ' (' + model.openness + '/100)</strong>'
+    + '</div>'
+    + '<div class="ld-openness-track" style="height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">'
+    + '<div class="ld-openness-fill" style="height:100%;width:100%;transform-origin:left center;transform:scaleX(' + opennessScale + ');background:linear-gradient(90deg,#f472b6,#d4af37);border-radius:999px;"></div>'
+    + '</div>'
+    + '</div>';
+  var planListHtml = (model.premiumPlan && model.premiumPlan.length)
+    ? '<div class="love-destiny-premium" style="margin-top:10px;">'
+      + '<div class="ld-section-title">แผนขยับความสัมพันธ์ 3 ขั้น</div>'
+      + '<ol>' + model.premiumPlan.map(function(step){ return '<li>' + escapeHTML(step) + '</li>'; }).join('') + '</ol>'
+      + '</div>'
+    : '';
+  var blueprintInnerHtml = '<div class="action-plan-card" style="margin-top:14px;">'
+    + '<div class="ap-title">✦ พิมพ์เขียวความสัมพันธ์ ✦</div>'
+    + '<div class="dharma-chip">' + escapeHTML(dharma.label) + ' · ' + escapeHTML(dharma.title) + '</div>'
+    + threeStepSvg
+    + '<div class="ap-step"><div class="ap-num">1</div><div class="ap-content"><h4>จุดแข็งที่ต้องรักษา</h4><p>' + escapeHTML(dharma.meaning) + ' จุดเด่นของคู่นี้คือการค่อยๆ ประสานจังหวะชีวิตและเรียนรู้มุมมองซึ่งกันและกันอย่างสม่ำเสมอ</p></div></div>'
+    + '<div class="ap-step"><div class="ap-num">2</div><div class="ap-content"><h4>หลุมพรางเดียวที่ต้องระวัง</h4><p>' + escapeHTML(pitfallOne) + ' เมื่อเริ่มตึงเครียด ให้หยุดพักเบรก 15 นาทีก่อนคุยต่อเพื่อลดการใช้อารมณ์</p></div></div>'
+    + '<div class="ap-step"><div class="ap-num">3</div><div class="ap-content"><h4>คำแนะนำจากดวงดาว</h4><p>ความสัมพันธ์ที่ยั่งยืนเกิดจากคนสองคนที่ไม่ยอมแพ้ต่อกัน วิธีดูแลของคู่นี้คือ ' + escapeHTML(dharma.advice) + '</p></div></div>'
+    + planListHtml
+    + '</div>';
+
   return '<div class="love-destiny-card">'
-    + '<div class="ld-kicker">Love Timing</div>'
-    + '<div class="ld-title">🕰 จังหวะรัก + เจอที่ไหน</div>'
+    + '<div class="ld-kicker">Love Timing &amp; Relationship Blueprint</div>'
+    + '<div class="ld-title">🕰 จังหวะรัก &amp; พิมพ์เขียวความสัมพันธ์</div>'
     + '<div class="ld-summary">ช่วงที่ดวงความรักของ <strong>' + na + '</strong> และ <strong>' + nb + '</strong> เปิดพร้อมกัน: <span>' + escapeHTML(model.coupleLabel) + '</span></div>'
+    + timingWaveSvg
     + '<div class="ld-status ' + (model.hasOverlap ? 'ld-overlap' : 'ld-no-overlap') + '">' + escapeHTML(model.timingStatus) + '</div>'
+    + opennessHtml
     + '<div class="ld-two">'
     + '<div><b>' + na + '</b><br>จังหวะเปิดเด่น: ' + escapeHTML(model.wa.label) + '</div>'
     + '<div><b>' + nb + '</b><br>จังหวะเปิดเด่น: ' + escapeHTML(model.wb.label) + '</div>'
     + '</div>'
-    + '<div class="ld-note">📍 ทางที่มีโอกาสเจอคนที่ใช่: ' + escapeHTML(model.channel) + '<br>✦ บรรยากาศ: <strong>' + escapeHTML(model.mood) + '</strong></div>'
+    + '<div class="ld-note">📍 ทางที่มีโอกาสเจอและต่อยอด: ' + escapeHTML(model.channel) + '<br>✦ บรรยากาศ: <strong>' + escapeHTML(model.mood) + '</strong></div>'
+    + blueprintInnerHtml
     + '<div class="ld-ref">' + escapeHTML(model.reference) + '</div>'
     + '</div>';
 }
 
-function buildFiveLayersCard(total){
+function buildFiveLayersCard(layerFlags, hasBothTimes){
   // อ่านจากต้นฉบับกลาง data/love-five-layers.js — แก้คำที่เดียว เปลี่ยนทั้งเว็บ
   if(typeof LOVE_FIVE_LAYERS === 'undefined' || !LOVE_FIVE_LAYERS.layers) return '';
-  var warm = total >= 70;
+  var flags = Array.isArray(layerFlags) && layerFlags.length === 5
+    ? layerFlags
+    : [true, true, true, true, true];
+  var ringsSvg = renderCoupleSvg('fiveLayerRings', { layerFlags: flags });
   var items = LOVE_FIVE_LAYERS.layers.map(function(L, i){
-    var branch = warm ? L.strong : L.gentle;
+    var isStrong = Boolean(flags[i]);
+    var branch = isStrong ? L.strong : L.gentle;
+    var badge = isStrong ? '✦ เข้าขาดี' : '◇ ค่อยๆ ปรับ';
     return '<details class="five-layer"' + (i === 0 ? ' open' : '') + '>'
-      + '<summary>' + escapeHTML(L.title) + '</summary>'
+      + '<summary>' + escapeHTML(L.title) + ' <span class="five-layer-badge" style="font-size:11px;opacity:.85;">(' + badge + ')</span></summary>'
       + '<p>' + escapeHTML(L.lead) + '</p>'
       + '<p>' + escapeHTML(branch) + '</p>'
       + '<p class="five-closing">🤍 ' + escapeHTML(L.closing) + '</p>'
       + '</details>';
   }).join('');
+  var inviteHtml = (!hasBothTimes && LOVE_FIVE_LAYERS.inviteTime)
+    ? '<div class="ld-note five-invite-time" style="margin-top:12px;">⏰ ' + escapeHTML(LOVE_FIVE_LAYERS.inviteTime) + '</div>'
+    : '';
   return '<div class="love-five-card">'
     + '<div class="ld-kicker">ดวงคู่ 5 ข้อ</div>'
     + '<div class="ld-title">💕 เปิดดวงสมพงษ์ทั้ง 5 ข้อ</div>'
-    + '<div class="ld-summary">อ่านจากดวงของทั้งคู่ ไม่ใช่ดวงรวมทั่วไป กดแต่ละข้อเพื่ออ่านเต็มๆ</div>'
+    + '<div class="ld-summary">อ่านจากดวงของทั้งคู่ แยกตามมิติจริงทั้ง 5 ด้าน กดแต่ละข้อเพื่ออ่านเต็มๆ</div>'
+    + ringsSvg
     + items
+    + inviteHtml
     + '</div>';
 }
 
-function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB){
+function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB,hasBothTimes){
   var wrap=document.getElementById('r1');
   na = escapeHTML(na);
   nb = escapeHTML(nb);
-  // Option A: ฟรีดูแค่ระดับคำพูด, รายละเอียดล็อค Premium
+  if (typeof hasBothTimes === 'undefined') {
+    var t1aEl = (typeof document !== 'undefined') ? document.getElementById('t1a') : null;
+    var t1bEl = (typeof document !== 'undefined') ? document.getElementById('t1b') : null;
+    hasBothTimes = Boolean(t1aEl && t1aEl.value && t1bEl && t1bEl.value);
+  }
+  // Option A: ฟรีดูแค่ระดับคำพูด + เคมีธาตุ, รายละเอียดล็อค Premium
   var premiumUnlocked = premiumIsUnlocked();
   var elS=ELC[pa.ei][pb.ei];
   var piA=getPL().indexOf(pa), piB=getPL().indexOf(pb);
@@ -329,9 +413,9 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
                  total >= 80 ? 'Harmonious Pair (คู่ที่เข้ากันได้ดีเยี่ยม)' :
                  total >= 70 ? 'Growing Together (คู่ที่ต้องเรียนรู้และเติบโต)' :
                  total >= 60 ? 'Understanding Needed (คู่ที่ต้องใช้ความเข้าใจสูง)' :
-                               'Karmic Lesson (คู่เวรคู่กรรม/บทเรียนสำคัญ)';
+                               'Growth Lesson (คู่บทเรียนชีวิต/เติบโตผ่านความต่าง)';
 
-  // ต้นฉบับกลางเรื่องธาตุคู่ (กฎพ่อ: เล่าเรื่องเดียวที่เดียว — ตาราง 10 คู่คือต้นฉบับ)
+  // ต้นฉบับกลางเรื่องธาตุคู่ (จุดเดียวที่อธิบายเคมีธาตุ)
   var pairKey = (typeof COUPLE_COMPATIBILITY !== 'undefined')
     ? (COUPLE_COMPATIBILITY[pa.el + '-' + pb.el] ? pa.el + '-' + pb.el : pb.el + '-' + pa.el) : null;
   var pairInfo = (pairKey && COUPLE_COMPATIBILITY[pairKey]) || null;
@@ -342,13 +426,12 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
     : 'คู่นี้มาเพื่อบทเรียน — อยู่กันได้ถ้าเคารพขอบเขตกัน';
 
   var loveDestiny = buildLoveDestinyModel(dateA, dateB, total, elS, plS, angS, lgS, pa, pb, ria, rib);
-  var loveDestinyHtml = buildLoveDestinyCard(loveDestiny, na, nb);
-
   var dharma = getCoupleDharmaType(total, elS, pa.ei === pb.ei);
-  // หลุมพรางเดียว (รวมคำเตือนทุกที่ไว้ข้อเดียว — กฎพ่อ: เล่าเรื่องเดียวที่เดียว)
+  // หลุมพรางเดียว (รวมคำเตือนไว้ข้อเดียว ไม่ซ้ำซ้อน)
   var pitfallOne = loveDestiny.risk + ((pairInfo && pairInfo.warning) ? ' · ระวัง' + pairInfo.warning : '');
+  var card2Html = buildLoveDestinyAndBlueprintCard(loveDestiny, na, nb, pa, pb, dharma, pitfallOne);
 
-  // 4-dimensional score breakdown — always render
+  // 4-dimensional score breakdown — always render in premium
   var scoreBreakdownHtml = '<div class="cg2">'
     +'<div class="ci2"><div class="ci2l">'+u.ec+'</div><div class="ci2s">'+pa.el+' + '+pb.el+'</div><div class="ci2v">'+escapeHTML(scoreWord(elS))+'</div></div>'
     +'<div class="ci2"><div class="ci2l">'+u.pc+'</div><div class="ci2s">'+pa.s+' + '+pb.s+'</div><div class="ci2v">'+escapeHTML(scoreWord(plS))+'</div></div>'
@@ -356,51 +439,64 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
     +'<div class="ci2"><div class="ci2l">'+u.lc+'</div><div class="ci2s">'+RA2[lia].s+' + '+RA2[lib].s+'</div><div class="ci2v">'+escapeHTML(scoreWord(lgS))+'</div></div>'
     +'</div>';
 
-  // สร้าง Viral Matrix Card (การ์ด 1/3: สรุปคู่ของคุณ)
+  var diffRasi = Math.abs((ria || 0) - (rib || 0)) % 12;
+  var angDeg = Math.min(diffRasi, 12 - diffRasi) * 30;
+  var synastrySvg = renderCoupleSvg('synastryOrbit', {
+    pa: { symbol: pa.s, label: na, color: pa.c || '#f472b6' },
+    pb: { symbol: pb.s, label: nb, color: pb.c || '#d4af37' },
+    total: total,
+    grade: gradeLtr,
+    angDeg: angDeg,
+    scores: { element: elS, planet: plS, zodiac: angS, lagna: lgS }
+  });
+
+  // ปลดล็อก CTA ซ้อนไว้ในการ์ด 1 สำหรับฟรี เพื่อไม่ให้ conversion-cta แยกเป็นการ์ดเมนูอิสระ
+  var unlockCtaHtml = !premiumUnlocked
+    ? '<div class="couple-unlock-slot" style="margin-top:14px;">' + buildConversionCta(
+        '💕 ดูจังหวะรัก + พิมพ์เขียว + ดวงคู่ 5 ข้อ',
+        'จังหวะรัก · แผน 3 ขั้น · ดวงคู่ 5 ข้อเชิงลึก',
+        'อ่านจากดวงของทั้งคู่ ไม่ใช่ดวงรวมทั่วไป',
+        '✦ ปลดล็อกดวงคู่เต็ม ✦'
+      ) + '</div>'
+    : '';
+
+  // การ์ด 1/3: Compatibility Matrix & เคมีธาตุ
   var matrixHtml = '<div class="matrix-card">'
     + '<div class="mx-names">'
     + '<div class="mx-person"><div class="mx-n">' + na + '</div><div class="mx-p">' + pa.s + ' ' + pa.n + ' · ธาตุ' + pa.el + '</div></div>'
     + '<div class="mx-heart">♡</div>'
     + '<div class="mx-person"><div class="mx-n">' + nb + '</div><div class="mx-p">' + pb.s + ' ' + pb.n + ' · ธาตุ' + pb.el + '</div></div>'
     + '</div>'
-
+    + synastrySvg
     + '<div class="mx-score-wrap">'
     + '<div class="mx-title">The Compatibility Matrix</div>'
     + '<div class="mx-score">' + escapeHTML(scoreWord(total)) + ' <span class="mx-grade">' + gradeLtr + '</span></div>'
     + '<div class="mx-lbl">' + gradeLbl + '</div>'
     + '<div class="mx-lbl dharma-chip">' + escapeHTML(dharma.label) + '</div>'
     + '</div>'
-
     + '<div class="chem-box">'
     + '<div class="chem-title"><span style="font-size:14px">⚗️</span> เคมีธาตุของคู่นี้</div>'
     + '<div class="chem-desc">' + escapeHTML(chemPara) + '</div>'
     + '<div class="chem-desc">⚗️ เคมีดึงดูด: ' + escapeHTML(chemLove) + '</div>'
     + '<div class="chem-desc">🪐 พันธะระยะยาว: ' + escapeHTML(bondLine) + '</div>'
-    + '</div>' // ปิด chem-box
+    + '</div>'
     + (premiumUnlocked ? scoreBreakdownHtml : '')
-    + '</div>' // ปิด matrix-card
-    // ปุ่มเซฟรูปภาพถูกเอาออกตามคำขอผู้ใช้
-
-  // การ์ด 3/3: แผน 3 ขั้น + หลุมพรางเดียว (รวมธรรมะคู่ไว้ในนี้ ไม่แยกการ์ด)
-  var strG = elS>=80 ? 'ธาตุ'+pa.el+'และ'+pb.el+'ที่ส่งเสริมกันอย่างเป็นธรรมชาติ' : 'ความแตกต่างของธาตุที่ทำให้อีกฝ่ายได้เห็นมุมมองใหม่';
-  var actionPlanFullHtml = '<div class="action-plan-card" style="margin-top:0;">'
-    + '<div class="ap-title">✦ พิมพ์เขียวความสัมพันธ์ ✦</div>'
-    + '<div class="dharma-chip">' + escapeHTML(dharma.label) + ' · ' + escapeHTML(dharma.title) + '</div>'
-    + '<div class="ap-step"><div class="ap-num">1</div><div class="ap-content"><h4>จุดแข็งที่ต้องรักษา</h4><p>ความสัมพันธ์นี้มีจุดเด่นเรื่อง <strong>' + strG + '</strong> ' + escapeHTML(dharma.meaning) + '</p></div></div>'
-    + '<div class="ap-step"><div class="ap-num">2</div><div class="ap-content"><h4>หลุมพรางเดียวที่ต้องระวัง</h4><p>' + escapeHTML(pitfallOne) + ' เมื่อเกิดอาการนี้ ให้หยุดพัก 15 นาทีก่อนคุยต่อเพื่อลดการใช้อารมณ์</p></div></div>'
-    + '<div class="ap-step"><div class="ap-num">3</div><div class="ap-content"><h4>คำแนะนำจากดวงดาว</h4><p>ความสัมพันธ์ที่ยั่งยืนไม่ได้เกิดจากดวงที่สมบูรณ์แบบ แต่เกิดจากคนสองคนที่ไม่ยอมแพ้ต่อกัน วิธีของคู่นี้คือ ' + escapeHTML(dharma.advice) + '</p></div></div>'
+    + unlockCtaHtml
     + '</div>';
 
-  // 3 การ์ด: สรุปคู่ (โชว์เสมอ) + จังหวะรัก + แผน 3 ขั้น (พรีเมียม)
+  // การ์ด 3/3: ดวงคู่ 5 ข้อเชิงลึก — ผูกคะแนนย่อย 5 ด้านไม่ซ้ำกัน
+  var layerFlags = [
+    angS >= 78,
+    total >= 72,
+    lgS >= 75,
+    pa.ei === pb.ei,
+    elS >= 75
+  ];
+
+  // 3 การ์ดคมชัด: (1) Compatibility Matrix & เคมีธาตุ (2) จังหวะรัก & พิมพ์เขียว (3) ดวงคู่ 5 ข้อ
   wrap.innerHTML = matrixHtml
-    + (premiumUnlocked ? loveDestinyHtml : buildConversionCta(
-        '💕 ดูแผนเปิดทางความรัก + ดวงคู่สมพงศ์',
-        'จังหวะรัก · วิธีดูแล · หลุมพราง',
-        'อ่านจากดวงของทั้งคู่ ไม่ใช่ดวงรวมทั่วไป',
-        '✦ ปลดล็อกดวงคู่เต็ม ✦'
-      ))
-    + (premiumUnlocked ? actionPlanFullHtml : '')
-    + (premiumUnlocked ? buildFiveLayersCard(total) : '');
+    + (premiumUnlocked ? card2Html : '')
+    + (premiumUnlocked ? buildFiveLayersCard(layerFlags, hasBothTimes) : '');
 
   // ปิดท้ายด้วย closing card + reset button
   wrap.insertAdjacentHTML('beforeend',
@@ -410,7 +506,7 @@ function renderCouple(na,pa,ra,la,ria,lia,nb,pb,rb,lb2,rib,lib,u,RA2,dateA,dateB
   );
   // ✨ Scroll-triggered reveal — all report cards float up when scrolled into view
   (function(){
-    var cards = wrap.querySelectorAll(':scope > .card, :scope > .mc, :scope > .love-destiny-card, :scope > .collapsible-section');
+    var cards = wrap.querySelectorAll(':scope > .card, :scope > .mc, :scope > .matrix-card, :scope > .love-destiny-card, :scope > .love-five-card, :scope > .collapsible-section');
     for(var ci = 0; ci < cards.length; ci++){
       cards[ci].classList.add('reveal');
       cards[ci].style.transitionDelay = (ci * 0.06) + 's';

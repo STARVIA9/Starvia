@@ -101,9 +101,9 @@ var MemberHub = (function() {
     'เดือนนี้โชคซ่อนอยู่ในเรื่องเดิมๆ ที่เคยมองข้าม ลองหยิบมาปัดฝุ่น'
   ];
   var LEGEND_MANTRA = [
-    'นะโมพุทธายะ — ท่อง 3 จบก่อนออกจากบ้าน 7 วันติด',
-    'อิติปิโสภะคะวา — ท่องก่อนนอน 9 จบ ใจนิ่งโชควิ่งเข้า',
-    'พุทโธ — สั้นแต่แรง ท่องตอนใจสั่นแล้วตัดสินใจ'
+    'แสงดาวนำทาง — ตั้งจิตนิ่งรับพลังบวกก่อนออกจากบ้าน 7 วันติด',
+    'คลื่นจักรวาลสมดุล — สูดลมหายใจลึกก่อนนอน 9 ครั้ง ใจนิ่งโชควิ่งเข้า',
+    'ประกายดาวเหนือ — สั้นแต่ทรงพลัง ตั้งสมาธิกับเป้าหมายแล้วตัดสินใจ'
   ];
 
   function rollPack(ym, seed){
@@ -127,6 +127,21 @@ var MemberHub = (function() {
   function packKey(ym){ return 'starvia_pack_' + ym; }
   function getClaim(ym){ return lsGet(packKey(ym)); }
   function getAlbum(){ var a = lsGet('starvia_pack_album'); return Array.isArray(a) ? a : []; }
+  function collectedGodCount(album){
+    var seen = {};
+    var count = 0;
+    (album || []).forEach(function (e) {
+      if (!e || !e.god) return;
+      for (var i = 0; i < GODS.length; i++) {
+        if (GODS[i].z === e.god && !seen[e.god]) {
+          seen[e.god] = true;
+          count++;
+          break;
+        }
+      }
+    });
+    return Math.min(12, count);
+  }
 
   function claimPack(){
     var ym = monthISO();
@@ -257,8 +272,10 @@ var MemberHub = (function() {
       c.rewarded = true;
       try { if (typeof grantShareBonus === 'function') { grantShareBonus(); grantShareBonus(); } } catch (e) {}
       var album = getAlbum();
-      album.push({ ym: m, god: 'ไพ่ทอง', gicon: '👑', rarity: 'gold' });
-      lsSet('starvia_pack_album', album);
+      if (!album.some(function (e) { return e && e.god === 'ไพ่ทอง'; })) {
+        album.push({ ym: m, god: 'ไพ่ทอง', gicon: '👑', rarity: 'gold' });
+        lsSet('starvia_pack_album', album);
+      }
       if (window.Gamification && window.Gamification.completeChallenge) {
         try { window.Gamification.completeChallenge('month-gold'); } catch (e2) {}
       }
@@ -296,29 +313,37 @@ var MemberHub = (function() {
         + face + '<small>' + g.z + '</small></div>';
     }).join('');
     var gold = has['ไพ่ทอง'] ? '<div class="album-cell got rar-gold"><span>👑</span><small>ไพ่ทอง</small></div>' : '';
+    var albumCount = collectedGodCount(album);
     return '<div class="album-grid">' + cells + gold + '</div>'
-      + '<div class="album-count">สะสมแล้ว ' + album.length + ' ใบ</div>';
+      + '<div class="album-count">สะสมแล้ว ' + albumCount + '/12 ใบ' + (has['ไพ่ทอง'] ? ' · ไพ่ทอง 👑' : '') + '</div>';
   }
 
   // ─── สถานะสมาชิก: เหลืออีกกี่วัน (13 ต.ค.69 พ่อสั่งโชว์ที่โซนสมาชิก) ───
   // อ่านวันหมดอายุจาก JWT ที่ได้ตอนกรอก PIN (โชว์อย่างเดียว ไม่เปลี่ยนสิทธิ์)
   function premiumDaysLeft(){
     try {
-      var tok = localStorage.getItem('starviaPremiumToken');
-      if (tok) {
+      var tokKeys = ['starvia_premium_token', 'starviaPremiumToken'];
+      var expiredFound = false;
+      for (var ti = 0; ti < tokKeys.length; ti++) {
+        var tok = localStorage.getItem(tokKeys[ti]);
+        if (!tok) continue;
         var parts = String(tok).split('.');
         if (parts.length === 3) {
           var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
           while (b64.length % 4) b64 += '=';
-          var payload = JSON.parse(atob(b64));
+          var jsonStr = (typeof atob === 'function')
+            ? atob(b64)
+            : ((typeof window !== 'undefined' && typeof window.atob === 'function') ? window.atob(b64) : '');
+          var payload = jsonStr ? JSON.parse(jsonStr) : null;
           if (payload && payload.exp) {
             var msLeft = payload.exp * 1000 - Date.now();
-            if (msLeft <= 0) return { state: 'expired' };
+            if (msLeft <= 0) { expiredFound = true; continue; }
             var days = Math.ceil(msLeft / 86400000);
             return { state: 'active', days: days };
           }
         }
       }
+      if (expiredFound) return { state: 'expired' };
       var raw = localStorage.getItem('starvia_streak_premium');
       if (raw) {
         var sd = JSON.parse(raw);
@@ -345,7 +370,7 @@ var MemberHub = (function() {
     }
     // พ่อสั่ง: ซ่อนไว้ก่อน กดปุ่มถึงโชว์ (+ รหัสสมาชิกเผื่อเอาไปกรอกเครื่องอื่น)
     var savedPin = '';
-    try { savedPin = localStorage.getItem('starviaPremiumPIN') || ''; } catch (e) {}
+    try { savedPin = localStorage.getItem('starviaPremiumPIN') || localStorage.getItem('starvia_premium_pin') || ''; } catch (e) {}
     var keyHtml = savedPin
       ? '<div class="member-key">🔑 รหัสของคุณ: <b>' + esc(savedPin) + '</b> '
         + '<button class="member-copy" onclick="MemberHub.copyPin()">คัดลอก</button>'
@@ -357,7 +382,7 @@ var MemberHub = (function() {
 
   function copyPin(){
     var pin = '';
-    try { pin = localStorage.getItem('starviaPremiumPIN') || ''; } catch (e) {}
+    try { pin = localStorage.getItem('starviaPremiumPIN') || localStorage.getItem('starvia_premium_pin') || ''; } catch (e) {}
     if (!pin) return;
     var btn = (typeof document !== 'undefined') ? document.querySelector('.member-copy') : null;
     function done(){ if (btn) btn.textContent = 'คัดลอกแล้ว ✓'; }
@@ -380,25 +405,36 @@ var MemberHub = (function() {
     if (!hub) return;
     var ym = monthISO();
     var member = isMember();
-    var html = '<div class="section-pill">🎁 โซนสมาชิก</div>'
-      + '<h2 class="section-title">ทุกเดือนมีให้ลุ้น</h2>';
+    var svgLib = (typeof window !== 'undefined' && window.StarviaSVG) ? window.StarviaSVG : null;
+    var html = '<div class="section-pill">🎁 โซนสมาชิก · พลังหนุนเสริมประจำเดือน</div>'
+      + '<h2 class="section-title">พลังหนุนเสริมประจำเดือน · ซองไพ่ 12 ราศี</h2>';
     if (member) html += memberStatusHtml();
 
     // ก. ซองดวงรายเดือน
     var claim = getClaim(ym);
     html += '<div class="pack-card">';
     if (!member) {
-      html += '<div class="pack-lock">🔒 ซองดวงประจำเดือนนี้รอเจ้าของอยู่<br><small>สมาชิกเท่านั้นที่เปิดได้</small></div>'
+      var previewGod = sampleGods()[0] || GODS[0];
+      var teaserCrest = (svgLib && svgLib.memberCrest)
+        ? '<div class="sv-svg-wrap sv-member-crest">' + svgLib.memberCrest({ element: previewGod.el, rarity: 'rare' }) + '</div>'
+        : '';
+      html += teaserCrest
+        + '<div class="pack-lock">🔒 พลังหนุนเสริมประจำเดือนรอเจ้าของอยู่<br><small>สมาชิกเท่านั้นที่เปิดซองไพ่ 12 ราศีได้</small></div>'
         + sampleHtml()
         + '<button class="rbtn rbtn-clear" data-action="open-payment">✦ เป็นสมาชิก 199/เดือน</button>';
     } else if (!claim) {
-      html += '<div class="pack-sealed">✉️ ซองดวงเดือนนี้ยังไม่เปิด<br><small>กดเลย ดวงระดับไหนอยู่ในนี้…</small></div>'
+      var sealedGod = sampleGods()[0] || GODS[0];
+      var sealedCrest = (svgLib && svgLib.memberCrest)
+        ? '<div class="sv-svg-wrap sv-member-crest">' + svgLib.memberCrest({ element: sealedGod.el, rarity: 'legendary' }) + '</div>'
+        : '';
+      html += sealedCrest
+        + '<div class="pack-sealed">✉️ พลังหนุนเสริมประจำเดือนยังไม่เปิด<br><small>กดเลย ดวงระดับไหนอยู่ในซองเดือนนี้…</small></div>'
         + sampleHtml()
         + '<button class="rbtn rbtn-clear" data-action="pack-open">✉️ เปิดซองดวงเดือนนี้</button>';
     } else {
       var godFx = (function(){ for (var gi = 0; gi < GODS.length; gi++) if (GODS[gi].z === claim.god) return GODS[gi].fx || []; return []; })();
       var godStory = (function(){ for (var gj = 0; gj < GODS.length; gj++) if (GODS[gj].z === claim.god) return GODS[gj].story || ''; return ''; })();
-      var FX_ICONS = ['work', 'money', 'love', 'lotus', 'star'];
+      var FX_ICONS = ['work', 'money', 'love', 'sun', 'star'];
       var fxHtml = godFx.length ? '<div class="pack-fx">' + godFx.map(function (f, fi) {
         return '<div><img class="fx-ico" src="assets/icons/' + FX_ICONS[fi % 5] + '.png" alt="">' + esc(f) + '</div>';
       }).join('') + '</div>' : '';
@@ -407,15 +443,21 @@ var MemberHub = (function() {
       var markHtml = godMark ? '<div class="god-mark">' + esc(godMark) + '</div>' : '';
       var storyHtml = godStory ? '<div class="pack-story"><span class="pack-story-t"><img class="fx-ico" src="assets/icons/story.png" alt="">ตำนานไพ่ใบนี้</span><p>"' + esc(godStory) + '"</p></div>' : '';
       var RAR_ICON = { common: 'sealed', rare: 'rare', legendary: 'legendary', gold: 'gold' };
+      var crestHtml = (svgLib && svgLib.memberCrest)
+        ? '<div class="sv-svg-wrap sv-member-crest">' + svgLib.memberCrest({ element: godEl || 'fire', rarity: claim.rarity }) + '</div>'
+        : '';
       html += '<div class="pack-open rar-' + claim.rarity + (godEl ? ' el-' + godEl : '') + '">'
+        + crestHtml
         + '<img class="pack-god-img" src="assets/pack-cards/' + godImgFor(claim) + '.jpg" alt="ไพ่เทพ' + esc(claim.god) + '" loading="lazy">'
-        + '<div class="pack-rar"><img class="rar-ico" src="assets/icons/' + (RAR_ICON[claim.rarity] || 'star') + '.png" alt="">ระดับ' + RAR_TXT[claim.rarity] + '</div>'
+        + '<div class="pack-rar"><img class="rar-ico" src="assets/icons/' + (RAR_ICON[claim.rarity] || 'star') + '.png" alt="">ระดับ' + RAR_TXT[claim.rarity] + ' · พลังหนุนเสริมประจำเดือน</div>'
         + '<div class="pack-god">' + claim.gicon + ' ' + esc(claim.god) + ' · ' + esc(claim.godName) + '</div>'
         + markHtml
         + storyHtml
-        + '<p class="pack-bless">"' + esc(claim.godBless) + '"</p>' + fxHtml;
+        + '<p class="pack-bless">"' + esc(claim.godBless) + '"</p>'
+        + '<div class="pack-role-label">✨ พลังหนุนเสริมประจำเดือน (5 ด้านเสริมดวงชะตา)</div>'
+        + fxHtml;
       if (claim.rarity === 'rare') html += '<div class="pack-lucky">🔢 เลขลับของคุณ: <b>' + claim.lucky.join(' · ') + '</b></div>';
-      if (claim.rarity === 'legendary') html += '<div class="pack-lucky">📿 คาถา: <b>' + esc(claim.mantra) + '</b><br>🌟 ฤกษ์ทองของคุณ: วันที่ ' + claim.goldDay + '</div>';
+      if (claim.rarity === 'legendary') html += '<div class="pack-lucky">✨ พลังคำประกาศจักรวาล: <b>' + esc(claim.mantra) + '</b><br>🌟 ฤกษ์ทองของคุณ: วันที่ ' + claim.goldDay + '</div>';
       if (claim.rarity === 'common') html += '<p class="pack-bless">"' + esc(claim.msg) + '"</p>';
       html += '<div style="margin-top:12px"><button class="rbtn" data-action="pack-share">📤 อวดไพ่ใบนี้ให้เพื่อนดู</button></div>';
       html += '</div>' + albumHtml();
@@ -424,7 +466,16 @@ var MemberHub = (function() {
 
     // ข. จันทร์เต็มดวง
     var moon = moonState();
-    html += '<div class="moon-card">';
+    var daysToNext = moon.active ? 0 : 14;
+    if (!moon.active && moon.next && moon.next.start) {
+      var msDiff = new Date(moon.next.start + 'T00:00:00') - new Date(todayISO() + 'T00:00:00');
+      daysToNext = Math.max(1, Math.round(msDiff / 86400000));
+    }
+    var moonZodiac = (moon.active && moon.active.zodiac) || (moon.next && moon.next.zodiac) || '';
+    var lunarHtml = (svgLib && svgLib.lunarDial)
+      ? '<div class="sv-svg-wrap sv-lunar-dial">' + svgLib.lunarDial({ active: !!moon.active, daysToNext: daysToNext, zodiac: moonZodiac }) + '</div>'
+      : '';
+    html += '<div class="moon-card">' + lunarHtml;
     if (moon.active) {
       html += '<img class="moon-img" src="assets/moon-full.png" alt="จันทร์เต็มดวง" loading="lazy">'
         + '<div class="moon-live">🌕 คืนนี้จันทร์เต็มดวง' + (moon.active.zodiac ? 'ในราศี' + esc(moon.active.zodiac) : '') + '</div>';
@@ -439,7 +490,7 @@ var MemberHub = (function() {
 
     // ค. เช็กอิน
     var pr = checkinProgress();
-    var albumCount = getAlbum().length;
+    var albumCount = collectedGodCount(getAlbum());
     html += '<div class="check-card"><img class="moon-thumb" src="assets/icons/gift.png" alt="ของรางวัล">'
       + '<div>📅 เช็กอินเดือนนี้ <b>' + pr.days + '/' + pr.goal + '</b> วัน · สะสมแล้ว <b>' + albumCount + '/12</b> ใบ'
       + (pr.rewarded ? ' — รับไพ่ทองแล้ว 👑' : ' — ครบ ' + pr.goal + ' รับไพ่ทอง 👑')

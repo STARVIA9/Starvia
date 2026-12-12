@@ -8,13 +8,13 @@ var AUSPICIOUS_TIMING = {
   // === ฤกษ์ 9 ฤกษ์ ===
   rusik: [
     { name: 'ทลิทโท', numbers: '1,10,19', meaning: 'เริ่มต้นใหม่', bestFor: 'เปิดร้าน เริ่มธุรกิจ แต่งงาน ย้ายบ้าน' },
-    { name: 'มหัทธโน', numbers: '2,11,20', meaning: 'เจริญรุ่งเรือง', bestFor: 'ลงทุน ทำบุญใหญ่ ซื้อทรัพย์สิน' },
+    { name: 'มหัทธโน', numbers: '2,11,20', meaning: 'เจริญรุ่งเรือง', bestFor: 'ลงทุน เริ่มงานใหญ่ ซื้อทรัพย์สิน' },
     { name: 'โจโร', numbers: '3,12,21', meaning: 'ทำลายอุปสรรค', bestFor: 'ฟ้องร้อง เลิกหุ้น เอาคืน' },
     { name: 'สุธน', numbers: '4,13,22', meaning: 'สร้างสรรค์สิ่งดี', bestFor: 'เริ่มงานศิลปะ สร้างบ้าน ปลูกต้นไม้' },
     { name: 'สุโหนกคต', numbers: '5,14,23', meaning: 'สำเร็จลุล่วง', bestFor: 'สอบ จบโปรเจกต์ เซ็นสัญญา' },
     { name: 'ภูมิปาโล', numbers: '6,15,24', meaning: 'มั่นคงแข็งแกร่ง', bestFor: 'สร้างรากฐาน ซื้อที่ดิน เปิดบัญชี' },
     { name: 'เอกสัปต', numbers: '7,16,25', meaning: 'เป็นหนึ่ง', bestFor: 'ประกวด ประมูล เปิดตัวสินค้า' },
-    { name: 'อินทรเดชะ', numbers: '8,17,26', meaning: 'คุ้มครองป้องกัน', bestFor: 'ทำพิธี ปลุกเสก สะเดาะเคราะห์' },
+    { name: 'อินทรเดชะ', numbers: '8,17,26', meaning: 'คุ้มครองป้องกัน', bestFor: 'เสริมพลังใจ ป้องกันอุปสรรค ตั้งเจตนาดี' },
     { name: 'เรวัติ', numbers: '9,18,27', meaning: 'เดินทางปลอดภัย', bestFor: 'เดินทาง ย้ายที่อยู่' }
   ],
 
@@ -116,5 +116,71 @@ var AUSPICIOUS_TIMING = {
     { day: 'พฤหัส', goodDays: 'อาทิตย์, ศุกร์', yam: 'ยาม 4' },
     { day: 'ศุกร์', goodDays: 'อังคาร, พฤหัส', yam: 'ยาม 4' },
     { day: 'เสาร์', goodDays: 'จันทร์, พุธ', yam: 'ยาม 4' }
-  ]
+  ],
+
+  // === สูตรกลางให้คะแนน 7 วัน (ใช้ร่วมกันระหว่าง 7-day strip และ dayTable) ===
+  dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'],
+  dayElements: ['ไฟ', 'น้ำ', 'ไฟ', 'ลม', 'ดิน', 'น้ำ', 'ดิน'],
+  elementScore: {
+    'ไฟ':  { 'ไฟ': 86, 'น้ำ': 62, 'ลม': 90, 'ดิน': 78 },
+    'น้ำ': { 'ไฟ': 65, 'น้ำ': 84, 'ลม': 78, 'ดิน': 90 },
+    'ลม':  { 'ไฟ': 90, 'น้ำ': 78, 'ลม': 74, 'ดิน': 64 },
+    'ดิน': { 'ไฟ': 78, 'น้ำ': 90, 'ลม': 66, 'ดิน': 84 }
+  },
+  evaluateWeek: function(birthDayIdx, birthEl, todayIdx) {
+    var DAY_NAMES = this.dayNames;
+    var DAY_ELEMENTS = this.dayElements;
+    var EL_SCORE = this.elementScore;
+    var birthName = DAY_NAMES[birthDayIdx] || 'อาทิตย์';
+    var table = (this.dayTable && this.dayTable[birthName]) || {};
+    var elRow = EL_SCORE[birthEl] || EL_SCORE['ไฟ'];
+    var activeToday = typeof todayIdx === 'number' ? todayIdx : new Date().getDay();
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var targetName = DAY_NAMES[i];
+      var dEl = DAY_ELEMENTS[i];
+      var elScore = elRow[dEl] || 75;
+      var row = table[targetName] || null;
+      var rating = row ? row.rating : (elScore >= 86 ? 'ดีที่สุด' : elScore >= 78 ? 'ดี' : elScore >= 70 ? 'ปานกลาง' : 'ระวัง');
+      var nudge = Math.round((elScore - 75) / 5);
+      var score;
+      var tier;
+      var badgeLabel;
+      var tableClass;
+      if (rating === 'ดีที่สุด') {
+        score = Math.max(88, Math.min(97, 92 + nudge));
+        tier = 'good';
+        badgeLabel = '✦ ดีมาก';
+        tableClass = 'at-best';
+      } else if (rating === 'ดี') {
+        score = Math.max(78, Math.min(86, 82 + nudge));
+        tier = 'good';
+        badgeLabel = '✦ ดี';
+        tableClass = 'at-good';
+      } else if (rating === 'ระวัง') {
+        score = Math.max(55, Math.min(66, 61 + nudge));
+        tier = 'bad';
+        badgeLabel = '△ ระวัง';
+        tableClass = 'at-bad';
+      } else {
+        score = Math.max(70, Math.min(77, 73 + nudge));
+        tier = 'mid';
+        badgeLabel = '◇ ปานกลาง';
+        tableClass = 'at-mid';
+      }
+      out.push({
+        idx: i,
+        dayName: targetName,
+        dayEl: dEl,
+        rating: rating,
+        score: score,
+        tier: tier,
+        badgeLabel: badgeLabel,
+        tableClass: tableClass,
+        suitable: row ? row.suitable : (score < 70 ? 'ชะลอการตัดสินใจใหญ่' : 'ดำเนินงานตามแผน'),
+        isToday: i === activeToday
+      });
+    }
+    return out;
+  }
 };

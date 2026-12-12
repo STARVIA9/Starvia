@@ -320,6 +320,7 @@
       .option-card { font-size: 1.05rem; padding: 18px 24px; }
     }
   </style>
+  <link rel="stylesheet" href="/css/starvia-svg.css">
 </head>
 <body>
 
@@ -356,6 +357,8 @@
     <p class="result-subtitle" id="result-subtitle"></p>
     <p class="result-description" id="result-description"></p>
 
+    <div class="sv-svg-wrap" id="quiz-radar-wrap"></div>
+
     <div class="result-details" id="result-details"></div>
 
     <blockquote class="result-quote" id="result-quote"></blockquote>
@@ -369,8 +372,9 @@
 
 <div class="toast" id="toast">คัดลอกแล้ว! 📋</div>
 
-<!-- Load quiz data -->
+<!-- Load quiz data & SVG engine -->
 <script src="data/element-quiz.js"></script>
+<script src="/js/starvia-svg.js"></script>
 
 <script>
 (function() {
@@ -498,8 +502,8 @@
       var winner = topElements[0];
       resultData = quizData.results[winner];
       emojiStr = elementEmoji[winner] || '✨';
-    } else if (topElements.length === quizData.questions.length) {
-      // All 4 elements tied (impossible with 10 questions / 4, but handle)
+    } else if (topElements.length === 4) {
+      // All 4 elements tied
       resultData = quizData.mixResults['สี่ธาตุ'] || { title: 'สมดุล', subtitle: '', description: 'คุณมีความยืดหยุ่นสูง' };
       emojiStr = '🌈';
     } else if (topElements.length === 3) {
@@ -531,6 +535,19 @@
     resultTitle.textContent = resultData.title || '';
     resultSubtitle.textContent = resultData.subtitle || '';
     resultDescription.textContent = resultData.description || '';
+
+    // Element Radar SVG
+    var radarWrap = document.getElementById('quiz-radar-wrap');
+    if (radarWrap) {
+      var birthEl = topElements[0] || 'ไฟ';
+      try {
+        var storedEl = localStorage.getItem('starvia_birth_element');
+        if (storedEl) birthEl = storedEl;
+      } catch (e) {}
+      radarWrap.innerHTML = (window.StarviaSVG && typeof window.StarviaSVG.quizElementRadar === 'function')
+        ? window.StarviaSVG.quizElementRadar({ counts: counts, birthElement: birthEl })
+        : '';
+    }
 
     // Details cards
     resultDetails.innerHTML = '';

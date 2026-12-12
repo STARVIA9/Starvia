@@ -227,7 +227,8 @@ describe('Windfall Luck gimmick section', () => {
     guide.luckyNumbers.forEach((number) => expect(number).toMatch(/^\d{2}$/));
     expect(guide.lotteryFocus).toMatch(/หวย|ลอตเตอรี่|ตัวเลข/);
     expect(guide.ritualSteps).toHaveLength(3);
-    expect(guide.ritualSteps.join(' ')).toContain('สาธุ');
+    expect(guide.ritualSteps.join(' ')).toContain('จักรวาล');
+    expect(guide.ritualSteps.join(' ')).not.toMatch(/นะโม|สาธุ|เจ้าที่เจ้าทาง/);
   });
 
   it('renders the windfall luck section as a locked premium teaser with masked lucky numbers', () => {
@@ -542,12 +543,11 @@ describe('Monthly Life Map subscription feature', () => {
     expect(output).toContain('แผนที่ชีวิตรายเดือน STARVIA');
     expect(output).not.toContain('3 วันเด่นประจำเดือน');
     expect(dom.window.document.querySelectorAll('.mlm-day').length).toBe(0);
-    expect(output).toContain('จังหวะเดือนนี้');
-    // New teaser system shows conversion CTA instead of lock-overlay
+    // Pillar 4 consolidated: removes duplicated 5-domain cards, keeps calendar preview + CTA
     expect(output).toContain('conversion-cta');
     expect(output).not.toContain('สรุปรายสัปดาห์ 4 สัปดาห์');
-    // Domain cards are now visible with teaser content
-    expect(dom.window.document.querySelector('.mlm-domains-locked')).toBeTruthy();
+    expect(dom.window.document.querySelector('.mlm-cal-locked')).toBeTruthy();
+    expect(dom.window.document.querySelector('.mlm-domains-locked')).toBeNull();
   });
 
   it('renders full monthly planner for premium readers', () => {
@@ -558,33 +558,27 @@ describe('Monthly Life Map subscription feature', () => {
     const output = dom.window.document.getElementById('r0').innerHTML;
 
     expect(output).toContain('สรุปรายสัปดาห์ 4 สัปดาห์');
-    expect(output).toContain('ภารกิจเสริมดวง 7 วัน');
     expect(output).toContain('ปฏิทินวันดีรายเดือน');
     expect(output).toContain('วันที่ควรระวัง');
+    expect(output).not.toContain('ภารกิจเสริมดวง 7 วัน');
     expect(dom.window.document.querySelector('.monthly-life-map.is-locked')).toBeNull();
   });
 
-  it('renders omen, luckyDay badge, and phase chip for each domain in HTML', () => {
+  it('keeps omen, luckyDay, and phase on monthly model domains while keeping Pillar 4 calendar-focused', () => {
     const dom = new JSDOM('<!doctype html><div id="r0"></div>');
     const context = loadContext(dom, { isPremiumUnlocked: () => true });
 
-    context.renderInd('Test', 'หญิง', '2000-01-01', '08:30', samplePlanet('ไฟ'), sampleSign(), sampleSign(), 0, 0, sampleUi());
-    const output = dom.window.document.getElementById('r0').innerHTML;
-
-    // Each domain should have an omen element (italic)
-    const omenElements = dom.window.document.querySelectorAll('.mlm-omen');
-    expect(omenElements.length).toBe(5);
-    omenElements.forEach((el) => {
-      expect(el.textContent.length).toBeGreaterThan(5);
+    const model = context.buildMonthlyLifeMap(samplePlanet('ไฟ'), sampleSign(), sampleSign(), '2000-01-01', new Date('2026-06-15T00:00:00Z'));
+    model.domains.forEach((domain) => {
+      expect(domain.omen.length).toBeGreaterThan(5);
+      expect(domain.luckyDay).toBeGreaterThanOrEqual(1);
+      expect(domain.phase).toMatch(/ขาขึ้น|ทรงตัว|ต้องระวัง/);
     });
 
-    // Each domain should have a lucky day badge
-    const luckyElements = dom.window.document.querySelectorAll('.mlm-lucky-day');
-    expect(luckyElements.length).toBe(5);
-
-    // Each domain should have a phase chip
-    const phaseElements = dom.window.document.querySelectorAll('.mlm-phase');
-    expect(phaseElements.length).toBe(5);
+    context.renderInd('Test', 'หญิง', '2000-01-01', '08:30', samplePlanet('ไฟ'), sampleSign(), sampleSign(), 0, 0, sampleUi());
+    expect(dom.window.document.querySelectorAll('.mlm-cal-day').length).toBeGreaterThanOrEqual(28);
+    expect(dom.window.document.querySelectorAll('.mlm-week').length).toBe(4);
+    expect(dom.window.document.querySelectorAll('.mlm-domain-moo').length).toBe(0);
   });
 });
 
@@ -598,5 +592,150 @@ describe('Report closing buttons (12 ต.ค.69)', () => {
     expect(rbt.innerHTML).toContain('data-action="reset-mode"');
     expect(rbt.innerHTML).toContain('data-action="clear-mode"');
     expect(rbt.textContent).toContain('ล้างข้อมูล ดูคนใหม่');
+  });
+});
+
+describe('V4.1 Mode 0 P0 Fixes, 7-Pillar Consolidation & SVG Integration', () => {
+  function loadFullMode0Context(dom, overrides = {}) {
+    const extraDataFiles = [
+      'data/rahu-ketu.js',
+      'data/yearly-transit.js',
+      'data/yearly-enhancement.js',
+      'data/zodiac-identities.js',
+      'data/planetary-strength.js',
+      'data/life-periods.js',
+      'data/couple-compatibility.js',
+      'js/starvia-svg.js',
+      'js/card-menu.js',
+    ];
+    const context = loadContext(dom, overrides);
+    for (const file of extraDataFiles) {
+      if (!fs.existsSync(path.resolve(file))) continue;
+      const src = fs.readFileSync(path.resolve(file), 'utf8');
+      vm.runInContext(src, context, { filename: file });
+    }
+    return context;
+  }
+
+  it('fixes Thursday yearly transit lookup and exposes star & todo fields', () => {
+    const dom = new JSDOM('<!doctype html><div id="r0"></div><div id="ts0"></div>', { url: 'http://localhost' });
+    const context = loadFullMode0Context(dom);
+    // 1990-10-18 is Thursday (dayOfWeek = 4)
+    const libraSign = { c: '#F5D0E8', s: '♎', n: 'ตุล', rl: 'ศุกร์', trait: 'สมดุล', apply: 'เจรจาเก่ง', add: '', el: 2 };
+    context.renderInd('Test', 'หญิง', '1990-10-18', '08:30', samplePlanet('ลม', 2, 'พฤหัสบดี'), libraSign, libraSign, 6, 6, sampleUi());
+    const output = dom.window.document.getElementById('r0').innerHTML;
+
+    expect(output).toContain('ดวงปักหลัก');
+    expect(output).toContain('พฤหัสย้ายราศี — จุดเปลี่ยนสำคัญ');
+    expect(output).toContain('สิ่งที่ควรลงมือทำปีนี้');
+    expect(output).toContain('ตัดสินใจเรื่องใหญ่ให้รอบคอบ');
+  });
+
+  it('fixes Libra identity lookup for both ตุล and ตุลย์', () => {
+    const dom = new JSDOM('<!doctype html><div id="r0"></div>', { url: 'http://localhost' });
+    const context = loadFullMode0Context(dom);
+    const libraShort = { c: '#F5D0E8', s: '♎', n: 'ตุล', rl: 'ศุกร์', trait: 'สมดุล', apply: 'เจรจาเก่ง', add: '', el: 2 };
+    context.renderInd('Test', 'หญิง', '1990-10-18', '08:30', samplePlanet('ลม', 2, 'พฤหัสบดี'), libraShort, libraShort, 6, 6, sampleUi());
+    const output = dom.window.document.getElementById('r0').innerHTML;
+
+    expect(output).toContain('ผู้สร้างสมดุล');
+  });
+
+  it('uses updated 2569-2570 Rahu-Ketu transit period and Top-3 compatible elements + Mode 1 & Quiz CTAs', () => {
+    const dom = new JSDOM('<!doctype html><div id="r0"></div><div id="ts0"></div>', { url: 'http://localhost' });
+    const context = loadFullMode0Context(dom);
+    context.renderInd('Test', 'หญิง', '1990-10-18', '08:30', samplePlanet('ไฟ'), sampleSign(), sampleSign(), 0, 0, sampleUi());
+    const output = dom.window.document.getElementById('r0').innerHTML;
+
+    expect(output).toContain('พฤษภาคม 2569 – พฤศจิกายน 2570');
+    expect(output).not.toContain('ธันวาคม 2567 – มิถุนายน 2569');
+    expect(dom.window.document.querySelector('.cc-top3-card')).toBeTruthy();
+    expect(dom.window.document.querySelectorAll('.cc-top-item').length).toBe(3);
+    expect(dom.window.document.querySelector('.cc-mode1-btn')).toBeTruthy();
+    expect(output).toContain('/quiz.html');
+    expect(output).toContain('ธาตุวันเกิด vs ธาตุนิสัยจริง ตรงกันไหม?');
+  });
+
+  it('consolidates Mode 0 into 7 CardMenu pillars, embeds lottery inside Pillar 5, and renders all 10 SVGs', () => {
+    const dom = new JSDOM('<!doctype html><div id="r0"></div>', { url: 'http://localhost' });
+    const context = loadFullMode0Context(dom, { isPremiumUnlocked: () => true });
+    context.renderInd('Test', 'หญิง', '1990-10-18', '08:30', samplePlanet('ไฟ'), sampleSign(), sampleSign(), 0, 0, sampleUi());
+
+    const cards = dom.window.document.querySelectorAll('.cm-menu-wrap .cm-card');
+    expect(cards.length).toBe(7);
+
+    // Lottery section must be embedded inside Pillar 5 (collapsible-section), never top-level orphan
+    const topLottery = dom.window.document.querySelector('#r0 > #lottery-results-section');
+    const embeddedLottery = dom.window.document.querySelector('.collapsible-section #lottery-results-section');
+    expect(topLottery).toBeNull();
+    expect(embeddedLottery).toBeTruthy();
+
+    // All 10 Mode 0 SVGs present inside .sv-svg-wrap
+    const output = dom.window.document.getElementById('r0').innerHTML;
+    for (const cls of [
+      'sv-svg--astrolabe',
+      'sv-svg--daily-compass',
+      'sv-svg--enhancer-compass',
+      'sv-svg--thaksa-wheel',
+      'sv-svg--domain-radar',
+      'sv-svg--rahu-eclipse',
+      'sv-svg--lunar-wave',
+      'sv-svg--lucky-constellation',
+      'sv-svg--life-arc',
+      'sv-svg--tab-medallion',
+    ]) {
+      expect(output).toContain(cls);
+    }
+  });
+
+  it('uses today weekday for Easy Summary across 49 combinations while keeping birth weekday on weekday-power-card', () => {
+    const dom = new JSDOM('<!doctype html><div id="r0"></div>', { url: 'http://localhost' });
+    const context = loadFullMode0Context(dom);
+    // Test all 49 combinations in buildDailyBrief directly
+    const seen = new Set();
+    for (let todayIdx = 0; todayIdx < 7; todayIdx++) {
+      for (let birthIdx = 0; birthIdx < 7; birthIdx++) {
+        const res = context.buildDailyBrief(samplePlanet('ไฟ'), todayIdx, { name: 'เขียว', hex: '#4CAF50' }, birthIdx);
+        seen.add(res.focus);
+      }
+    }
+    expect(seen.size).toBe(49);
+
+    // Render with Thursday birth date (2000-06-15) -> Easy Summary shows today's weekday label, power card shows Thursday birth
+    const todayDays = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+    const expectedTodayLabel = todayDays[new Date().getDay()];
+    context.renderInd('Test', 'หญิง', '2000-06-15', '08:30', samplePlanet('ไฟ'), sampleSign(), sampleSign(), 0, 0, sampleUi());
+    expect(dom.window.document.getElementById('easy-summary').textContent).toContain(expectedTodayLabel);
+    expect(dom.window.document.querySelector('.weekday-power-card').textContent).toContain('วันพฤหัสบดี');
+  });
+
+  it('aligns CardMenu Mode 1 and Mode 2 labels without duplicate นาฬิกาชีวิต or กี่เปอร์เซ็นต์', () => {
+    const dom = new JSDOM(
+      `<!doctype html>
+      <div id="r1">
+        <div class="matrix-card">${'x'.repeat(60)}</div>
+        <div class="love-destiny-card">${'x'.repeat(60)}</div>
+        <div class="love-five-card">${'x'.repeat(60)}</div>
+      </div>
+      <div id="r2">
+        <div class="ausp-energy-card ausp-today-card">${'x'.repeat(60)}</div>
+        <div class="ausp-week-card">${'x'.repeat(60)}</div>
+        <div class="wellness-card cosmic-routine-card">${'x'.repeat(60)}</div>
+        <div class="ausp-vinai-card">${'x'.repeat(60)}</div>
+      </div>`,
+      { url: 'http://localhost' }
+    );
+    const context = loadFullMode0Context(dom);
+    context.window.CardMenu.build('r1');
+    context.window.CardMenu.build('r2');
+
+    const m1Text = dom.window.document.querySelector('#r1 .cm-menu-wrap').textContent;
+    expect(m1Text).not.toContain('กี่เปอร์เซ็นต์');
+    expect(dom.window.document.querySelectorAll('#r1 .cm-card').length).toBe(3);
+
+    const m2Titles = Array.from(dom.window.document.querySelectorAll('#r2 .cm-t')).map((el) => el.textContent);
+    expect(m2Titles).toHaveLength(4);
+    expect(new Set(m2Titles).size).toBe(4);
+    expect(m2Titles.filter((t) => t.includes('นาฬิกาชีวิต'))).toHaveLength(1);
   });
 });

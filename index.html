@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/tarot.css">
 <link rel="stylesheet" href="css/v4-hero-editorial.css">
 <link rel="stylesheet" href="css/v4-swipe-deck.css">
+<link rel="stylesheet" href="css/starvia-svg.css">
 
 <!-- 13 ต.ค.69: html2canvas โหลดตอนกดปุ่มแชร์ (ensureHtml2canvas ใน ui-actions.js) ไม่โหลดพร้อมหน้าแล้ว -->
 
@@ -336,10 +337,10 @@
 <script defer src="data/yearly-enhancement.js?v=2.0.8"></script>
 <script defer src="data/auspicious-timing.js?v=2.0.8"></script>
 <script defer src="data/planetary-strength.js?v=2.0.8"></script>
-<script defer src="data/element-quiz.js?v=2.0.8"></script>
 <script defer src="data/life-graph-data.js?v=2.0.8"></script>
 <script defer src="js/reading-helpers.js?v=2.0.25"></script>
 <script defer src="js/life-graph.js?v=2.0.8"></script>
+<script src="js/starvia-svg.js?v=4.1.0"></script>
 <script defer src="js/renderer-shared.js?v=2.0.8"></script>
 <script defer src="js/streak-tracker.js?v=2.0.8"></script>
 <script defer src="js/renderer-individual.js?v=2.0.25"></script>
@@ -460,7 +461,7 @@
 <script>
 // Version-based cache busting
 (function() {
-  var APP_VERSION = "4.0.0"; // Update this on each deploy
+  var APP_VERSION = "4.1.0-preview"; // Update this on each deploy
   // Test: post-commit hook + reward preview deploy
   var stored = localStorage.getItem('starvia_version');
   

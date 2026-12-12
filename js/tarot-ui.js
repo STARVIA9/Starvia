@@ -15,6 +15,33 @@
   let pickedCards3 = [];  // [{card, orientation, idx}]
   let available3 = [];    // cards available to pick
 
+  // ============== Card Art & SVG Frame Helper ==============
+  function buildTarotImageHtml(card, wrapperClass) {
+    if (card && card.image) {
+      return `<div class="${wrapperClass}"><img src="${card.image}" alt="${card.thai}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><div class="tarot-result-emoji tarot-img-fallback" style="display:none">${card.emoji}</div></div>`;
+    }
+    return `<div class="tarot-result-emoji">${card ? card.emoji : '🃏'}</div>`;
+  }
+
+  function buildTarotFrameSvg(card, orientation) {
+    if (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.tarotFrame === 'function') {
+      const ori = orientation === 'down' ? 'reversed' : 'upright';
+      return `<div class="sv-svg-wrap sv-tarot-frame-wrap">${window.StarviaSVG.tarotFrame({ id: card.id, symbol: card.symbol, orientation: ori })}</div>`;
+    }
+    return '';
+  }
+
+  function applyTarotRoleCopy() {
+    const catSub = document.querySelector('#tarot-step-category .tarot-subtitle');
+    if (catSub) {
+      catSub.textContent = 'ถามไพ่เฉพาะเรื่อง (1 หรือ 3 ใบ ตั้งตรง/กลับหัว) — เลือกหัวข้อที่อยากรู้';
+    }
+    const spreadSub = document.querySelector('#tarot-step-spread .tarot-subtitle');
+    if (spreadSub) {
+      spreadSub.textContent = 'ถามไพ่เฉพาะเรื่อง (1 หรือ 3 ใบ ตั้งตรง/กลับหัว) — เลือกรูปแบบการเปิดไพ่';
+    }
+  }
+
   // ============== Open/Close Modal ==============
   window.openTarot = function() {
     const modal = document.getElementById('tarot-modal');
@@ -22,6 +49,7 @@
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    applyTarotRoleCopy();
     // Reset to category selection
     showTarotStep('category');
     // Update premium status on UI
@@ -303,9 +331,10 @@
       back.classList.add('flipping');
       setTimeout(() => {
         back.classList.add('flipped');
+        const imageHtml = buildTarotImageHtml(card, 'tarot-card-image');
         back.innerHTML = `
           <div class="tarot-card-front">
-            <div class="tarot-card-emoji">${card.emoji}</div>
+            ${imageHtml}
             <div class="tarot-card-name-thai">${card.thai}</div>
             <div class="tarot-card-name-en">${card.name}</div>
             <div class="tarot-card-symbol">${card.symbol}</div>
@@ -345,16 +374,15 @@
       const oriEmoji = orientation === 'up' ? '⬆️' : '⬇️';
       const posClass = ['tarot-past', 'tarot-present', 'tarot-future'][i];
 
-      // Use card image if available, otherwise emoji
-      const cardImage = card.image || null;
-      const imageHtml = cardImage 
-        ? `<div class="tarot-result-image"><img src="${cardImage}" alt="${card.thai}" loading="lazy"></div>`
-        : `<div class="tarot-result-emoji">${card.emoji}</div>`;
+      // Use real card image with onerror fallback + StarviaSVG tarotFrame
+      const frameHtml = buildTarotFrameSvg(card, orientation);
+      const imageHtml = buildTarotImageHtml(card, 'tarot-result-image');
 
       return `
         <div class="tarot-result-3card ${posClass} ${orientation === 'down' ? 'reversed' : ''}">
           <div class="tarot-result-3card-label">${labels[i]}</div>
           <div class="tarot-result-card-inner">
+            ${frameHtml}
             ${imageHtml}
             <div class="tarot-result-name-thai">${card.thai}</div>
             <div class="tarot-result-name-en">${card.name}</div>
@@ -484,11 +512,8 @@
       setTimeout(() => {
         // Replace with flipped card
         back.classList.add('flipped');
-        // Use card image if available, otherwise emoji
-        const cardImage = card.image || null;
-        const imageHtml = cardImage 
-          ? `<div class="tarot-card-image"><img src="${cardImage}" alt="${card.thai}" loading="lazy"></div>`
-          : `<div class="tarot-card-emoji">${card.emoji}</div>`;
+        // Use real card image with onerror fallback
+        const imageHtml = buildTarotImageHtml(card, 'tarot-card-image');
         
         back.innerHTML = `
           <div class="tarot-card-front">
@@ -519,14 +544,13 @@
 
     const resultEl = document.getElementById('tarot-result-content');
     if (resultEl) {
-      // Use card image if available, otherwise emoji
-      const cardImage = drawnCard.image || null;
-      const imageHtml = cardImage 
-        ? `<div class="tarot-result-image"><img src="${cardImage}" alt="${drawnCard.thai}" loading="lazy"></div>`
-        : `<div class="tarot-result-emoji">${drawnCard.emoji}</div>`;
+      // Use real card image with onerror fallback + StarviaSVG tarotFrame
+      const frameHtml = buildTarotFrameSvg(drawnCard, drawnOrientation);
+      const imageHtml = buildTarotImageHtml(drawnCard, 'tarot-result-image');
       
       resultEl.innerHTML = `
         <div class="tarot-result-card ${drawnOrientation === 'down' ? 'reversed' : ''}">
+          ${frameHtml}
           ${imageHtml}
           <div class="tarot-result-name-thai">${drawnCard.thai}</div>
           <div class="tarot-result-name-en">${drawnCard.name}</div>
@@ -718,9 +742,26 @@
 
   // ============== Share ==============
   window.shareTarotResult = function() {
-    if (!drawnCard) return;
-    const category = TAROT_CATEGORIES.find(c => c.id === currentCategory);
-    const text = buildShareText(drawnCard, category, drawnOrientation);
+    const category = TAROT_CATEGORIES.find(c => c.id === currentCategory) || TAROT_CATEGORIES[0];
+    let text = '';
+    if (spreadType === 'three' && pickedCards3.length >= 3) {
+      const combinedText = buildCombinedInterpretation();
+      if (typeof buildShareText3 === 'function') {
+        text = buildShareText3(pickedCards3, category, combinedText);
+      } else {
+        const posLabels = ['🔮 อดีต', '✨ ปัจจุบัน', '🌟 อนาคต'];
+        const lines = pickedCards3.slice(0, 3).map((item, i) => {
+          const ori = item.orientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+          return `${posLabels[i]}: ${item.card.name} (${item.card.thai}) [${ori}]`;
+        });
+        text = `🎴 STARVIA ไพ่ทำนาย 3 ใบ\nหมวด: ${category.name} ${category.emoji}\n\n${lines.join('\n')}\n\n✨ ${combinedText}\n\n#STARVIA #ดูดวง #ไพ่ยิปซี #${category.name}`;
+      }
+    } else if (drawnCard) {
+      text = buildShareText(drawnCard, category, drawnOrientation);
+    } else {
+      return;
+    }
+
     if (navigator.share) {
       navigator.share({
         title: 'STARVIA ไพ่ทำนาย',
@@ -827,7 +868,10 @@
   // Render back of card
   const backEl = document.querySelector('.daily-tarot-back');
   if (backEl) {
-    backEl.innerHTML = '<div class="daily-tarot-emoji">' + daily.card.emoji + '</div>'
+    const imgHtml = daily.card.image
+      ? '<div class="tarot-card-image"><img src="' + daily.card.image + '" alt="' + daily.card.thai + '" loading="lazy" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\';"><div class="daily-tarot-emoji" style="display:none">' + daily.card.emoji + '</div></div>'
+      : '<div class="daily-tarot-emoji">' + daily.card.emoji + '</div>';
+    backEl.innerHTML = imgHtml
       + '<div class="daily-tarot-name">' + daily.card.thai + '</div>'
       + '<div class="daily-tarot-orientation">' + (daily.orientation === 'up' ? '⬆️ ตั้ง' : '⬇️ กลับหัว') + '</div>';
   }

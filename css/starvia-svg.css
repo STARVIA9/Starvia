@@ -1,0 +1,314 @@
+/* ===== STARVIA V4.1 — Code-Drawn Inline SVG Engine Styles =====
+   Responsive containers (.sv-svg-wrap, .sv-svg-card), subtle celestial animations,
+   reduced-motion support, and complete body.senior High-Contrast Light Mode overrides.
+   Fonts: Chakra Petch + Sarabun ONLY.
+*/
+
+.sv-svg-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px auto 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.sv-svg-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px auto;
+  padding: 14px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, rgba(62, 40, 120, 0.34), rgba(13, 18, 38, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 240, 184, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.sv-svg-wrap svg,
+.sv-svg-card svg,
+svg.sv-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 280px;
+  font-family: 'Sarabun', 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+svg.sv-svg--tab-medallion {
+  width: 44px;
+  height: 44px;
+  max-height: 44px;
+}
+
+svg.sv-svg--tarot-frame {
+  max-width: 210px;
+  max-height: 270px;
+  margin: 0 auto;
+}
+
+svg.sv-svg--member-crest,
+svg.sv-svg--lunar-dial {
+  max-width: 210px;
+  margin: 0 auto;
+}
+
+/* ── Dark Cosmic SVG Typography & Semantic Tokens ── */
+.sv-svg .sv-txt {
+  fill: #e8e0f8;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.sv-svg .sv-txt-strong {
+  fill: #fff0b8;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.sv-svg .sv-txt-muted {
+  fill: #cec5e4;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.sv-svg .sv-txt-num {
+  fill: #fff0b8;
+  font-family: 'Chakra Petch', 'Sarabun', sans-serif;
+}
+
+.sv-svg .sv-txt-dark {
+  fill: #0d1226;
+  font-family: 'Chakra Petch', 'Sarabun', sans-serif;
+}
+
+.sv-svg .sv-accent-gold {
+  fill: #f6dc88;
+}
+
+.sv-svg path.sv-accent-gold,
+.sv-svg line.sv-accent-gold,
+.sv-svg polyline.sv-accent-gold,
+.sv-svg polygon.sv-accent-gold {
+  fill: rgba(212, 175, 55, 0.24);
+}
+
+.sv-svg path.sv-accent-gold,
+.sv-svg line.sv-accent-gold,
+.sv-svg polyline.sv-accent-gold {
+  fill: none;
+}
+
+.sv-svg .sv-accent-rose {
+  fill: #f472b6;
+}
+
+.sv-svg path.sv-accent-rose,
+.sv-svg line.sv-accent-rose {
+  fill: none;
+}
+
+.sv-svg .sv-accent-emerald {
+  fill: #34d399;
+}
+
+.sv-svg path.sv-accent-emerald,
+.sv-svg line.sv-accent-emerald,
+.sv-svg polyline.sv-accent-emerald,
+.sv-svg polygon.sv-accent-emerald {
+  fill: none;
+}
+
+/* ── Subtle Celestial Animations ── */
+@keyframes svPulseGlow {
+  0%, 100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.sv-svg .sv-anim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svPulseGlow 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-svg .sv-anim-pulse,
+  .sv-svg *,
+  .sv-svg-card,
+  .sv-svg-wrap {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Mobile 390px Responsive Tuning ── */
+@media (max-width: 520px) {
+  .sv-svg-wrap {
+    margin: 10px auto 12px;
+  }
+
+  .sv-svg-card {
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .sv-svg-wrap svg,
+  .sv-svg-card svg,
+  svg.sv-svg {
+    max-width: 100%;
+    height: auto;
+    max-height: 245px;
+  }
+
+  svg.sv-svg--tab-medallion {
+    width: 38px;
+    height: 38px;
+    max-height: 38px;
+  }
+}
+
+/* ===== Senior Mode (60+) High-Contrast Light Overrides =====
+   Cream/white surface (#fff / #fffff0), bold #000 strokes & text,
+   high-contrast ink colors, ZERO dark translucent pills.
+*/
+body.senior .sv-svg-wrap {
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+  border-radius: 14px !important;
+  padding: 10px !important;
+  box-shadow: none !important;
+}
+
+body.senior .sv-svg-card {
+  background: #fffff0 !important;
+  border: 3px solid #000000 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: #000000 !important;
+}
+
+body.senior .sv-svg .sv-card-bg {
+  fill: #fffff0 !important;
+  stroke: #000000 !important;
+  stroke-width: 2px !important;
+}
+
+body.senior .sv-svg .sv-pill {
+  fill: #ffffff !important;
+  stroke: #000000 !important;
+  stroke-width: 1.6px !important;
+}
+
+body.senior .sv-svg .sv-node,
+body.senior .sv-svg .sv-center-orb {
+  fill: #ffffff !important;
+  stroke: #000000 !important;
+  stroke-width: 1.8px !important;
+}
+
+body.senior .sv-svg .sv-node--gold {
+  fill: #fef08a !important;
+  stroke: #000000 !important;
+}
+
+body.senior .sv-svg .sv-node--emerald {
+  fill: #d1fae5 !important;
+  stroke: #000000 !important;
+}
+
+body.senior .sv-svg .sv-node--rose {
+  fill: #ffe4e6 !important;
+  stroke: #000000 !important;
+}
+
+body.senior .sv-svg .sv-ring,
+body.senior .sv-svg .sv-grid,
+body.senior .sv-svg .sv-axis {
+  stroke: #333333 !important;
+  stroke-opacity: 0.75 !important;
+}
+
+body.senior .sv-svg .sv-track {
+  stroke: #d4d4d8 !important;
+}
+
+body.senior .sv-svg .sv-eclipse-shadow {
+  fill: #e5e7eb !important;
+}
+
+body.senior .sv-svg .sv-dot-active {
+  fill: #000000 !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.8px !important;
+}
+
+body.senior .sv-svg .sv-swatch {
+  stroke: #000000 !important;
+  stroke-width: 2px !important;
+}
+
+body.senior .sv-svg .sv-txt,
+body.senior .sv-svg .sv-txt-strong,
+body.senior .sv-svg .sv-txt-muted,
+body.senior .sv-svg .sv-txt-num,
+body.senior .sv-svg .sv-txt-dark {
+  fill: #000000 !important;
+  font-weight: 700 !important;
+}
+
+body.senior .sv-svg .sv-txt-muted {
+  fill: #1f2937 !important;
+  font-weight: 600 !important;
+}
+
+body.senior .sv-svg .sv-accent-gold {
+  stroke: #7a4a00 !important;
+  fill: rgba(217, 119, 6, 0.22) !important;
+}
+
+body.senior .sv-svg path.sv-accent-gold,
+body.senior .sv-svg line.sv-accent-gold,
+body.senior .sv-svg polyline.sv-accent-gold {
+  fill: none !important;
+  stroke: #7a4a00 !important;
+  stroke-width: 2.8px !important;
+}
+
+body.senior .sv-svg .sv-accent-rose {
+  stroke: #9d174d !important;
+}
+
+body.senior .sv-svg tspan.sv-accent-rose {
+  fill: #9d174d !important;
+}
+
+body.senior .sv-svg .sv-accent-emerald {
+  stroke: #065f46 !important;
+}
+
+body.senior .sv-svg tspan.sv-accent-emerald {
+  fill: #065f46 !important;
+}
+
+body.senior .sv-svg tspan.sv-accent-gold {
+  fill: #7a4a00 !important;
+}
+
+body.senior .sv-svg .sv-accent-amethyst {
+  stroke: #4c1d95 !important;
+}

@@ -9,6 +9,7 @@ const TAROT_CARDS = [
     thai: 'ผู้เริ่มต้น',
     emoji: '🃏',
     symbol: '0',
+    image: '/pick-a-card/cards/the_fool.png',
     color: '#F4D987',
     keywords: ['เริ่มต้น', 'อิสระ', 'ไร้เดียงสา', 'การผจญภัย'],
     meaning: {
@@ -40,6 +41,7 @@ const TAROT_CARDS = [
     thai: 'นักมายากล',
     emoji: '🪄',
     symbol: 'I',
+    image: '/pick-a-card/cards/the_magician.png',
     color: '#E8534A',
     keywords: ['พลัง', 'ความสามารถ', 'การสร้างสรรค์', 'ทักษะ'],
     meaning: {
@@ -71,6 +73,7 @@ const TAROT_CARDS = [
     thai: 'นักบวชหญิง',
     emoji: '🌙',
     symbol: 'II',
+    image: '/pick-a-card/cards/the_high_priestess.png',
     color: '#C8DCF0',
     keywords: ['สัญชาตญาณ', 'ความลับ', 'ภูมิปัญญา', 'ความเงียบ'],
     meaning: {
@@ -102,6 +105,7 @@ const TAROT_CARDS = [
     thai: 'จักรพรรดินี',
     emoji: '👑',
     symbol: 'III',
+    image: '/pick-a-card/cards/the_empress.png',
     color: '#6EC89A',
     keywords: ['ความอุดมสมบูรณ์', 'ความรัก', 'การสร้างสรรค์', 'ธรรมชาติ'],
     meaning: {
@@ -133,6 +137,7 @@ const TAROT_CARDS = [
     thai: 'จักรพรรดิ์',
     emoji: '🏛️',
     symbol: 'IV',
+    image: '/pick-a-card/cards/the_emperor.png',
     color: '#9B8AB8',
     keywords: ['อำนาจ', 'โครงสร้าง', 'ความมั่นคง', 'ผู้นำ'],
     meaning: {
@@ -162,8 +167,9 @@ const TAROT_CARDS = [
     id: 5,
     name: 'The Hierophant',
     thai: 'สันตะปาปา',
-    emoji: '⛪',
+    emoji: '📜',
     symbol: 'V',
+    image: '/pick-a-card/cards/the_hierophant.png',
     color: '#F5A623',
     keywords: ['ประเพณี', 'การศึกษา', 'ศรัทธา', 'คำแนะนำ'],
     meaning: {
@@ -195,6 +201,7 @@ const TAROT_CARDS = [
     thai: 'คนรัก',
     emoji: '💕',
     symbol: 'VI',
+    image: '/pick-a-card/cards/the_lovers.png',
     color: '#E8A0CF',
     keywords: ['ความรัก', 'การเลือก', 'ความสามัคคี', 'ความสัมพันธ์'],
     meaning: {
@@ -226,6 +233,7 @@ const TAROT_CARDS = [
     thai: 'รถม้า',
     emoji: '🏇',
     symbol: 'VII',
+    image: '/pick-a-card/cards/the_chariot.png',
     color: '#FFB84D',
     keywords: ['ชัยชนะ', 'พลังใจ', 'การควบคุม', 'ก้าวหน้า'],
     meaning: {
@@ -257,6 +265,7 @@ const TAROT_CARDS = [
     thai: 'ความเข้มแข็ง',
     emoji: '🦁',
     symbol: 'VIII',
+    image: '/pick-a-card/cards/strength.png',
     color: '#F5A623',
     keywords: ['ความกล้า', 'ความอดทน', 'พลังใจ', 'ความเมตตา'],
     meaning: {
@@ -288,6 +297,7 @@ const TAROT_CARDS = [
     thai: 'ฤาษี',
     emoji: '🕯️',
     symbol: 'IX',
+    image: '/pick-a-card/cards/the_hermit.png',
     color: '#9B8AB8',
     keywords: ['ความสันโดษ', 'การค้นหา', 'ปัญญา', 'การไตร่ตรอง'],
     meaning: {
@@ -319,6 +329,7 @@ const TAROT_CARDS = [
     thai: 'วงล้อแห่งโชค',
     emoji: '🎡',
     symbol: 'X',
+    image: '/pick-a-card/cards/wheel_fortune.png',
     color: '#F4D987',
     keywords: ['โชคชะตา', 'การเปลี่ยนแปลง', 'โอกาส', 'วัฏจักร'],
     meaning: {
@@ -350,6 +361,7 @@ const TAROT_CARDS = [
     thai: 'ความยุติธรรม',
     emoji: '⚖️',
     symbol: 'XI',
+    image: '/pick-a-card/cards/justice.png',
     color: '#C8DCF0',
     keywords: ['ความยุติธรรม', 'ความจริง', 'กฎหมาย', 'สมดุล'],
     meaning: {
@@ -381,6 +393,7 @@ const TAROT_CARDS = [
     thai: 'คนถูกแขวน',
     emoji: '🙃',
     symbol: 'XII',
+    image: '/pick-a-card/cards/the_hanged_man.png',
     color: '#9B8AB8',
     keywords: ['การรอคอย', 'การเสียสละ', 'มุมมองใหม่', 'การยอมรับ'],
     meaning: {
@@ -412,6 +425,7 @@ const TAROT_CARDS = [
     thai: 'การเปลี่ยนแปลง',
     emoji: '🦋',
     symbol: 'XIII',
+    image: '/pick-a-card/cards/death.png',
     color: '#1a1a2e',
     keywords: ['การสิ้นสุด', 'การเปลี่ยนแปลง', 'การเริ่มใหม่', 'การปล่อยวาง'],
     meaning: {
@@ -443,6 +457,7 @@ const TAROT_CARDS = [
     thai: 'ความพอดี',
     emoji: '🌊',
     symbol: 'XIV',
+    image: '/pick-a-card/cards/temperance.png',
     color: '#6EC89A',
     keywords: ['สมดุล', 'ความพอดี', 'ความอดทน', 'การผสมผสาน'],
     meaning: {
@@ -474,6 +489,7 @@ const TAROT_CARDS = [
     thai: 'ปีศาจ',
     emoji: '😈',
     symbol: 'XV',
+    image: '/pick-a-card/cards/the_devil.png',
     color: '#E8534A',
     keywords: ['การผูกมัด', 'ลวง', 'สิ่งเสพติด', 'เงา'],
     meaning: {
@@ -505,6 +521,7 @@ const TAROT_CARDS = [
     thai: 'หอคอย',
     emoji: '🗼',
     symbol: 'XVI',
+    image: '/pick-a-card/cards/the_tower.png',
     color: '#E8534A',
     keywords: ['การพังทลาย', 'การเปลี่ยนแปลงกะทันหัน', 'การเปิดโปง', 'การปลดปล่อย'],
     meaning: {
@@ -536,6 +553,7 @@ const TAROT_CARDS = [
     thai: 'ดาว',
     emoji: '⭐',
     symbol: 'XVII',
+    image: '/pick-a-card/cards/the_star.png',
     color: '#F4D987',
     keywords: ['ความหวัง', 'แรงบันดาลใจ', 'การฟื้นฟู', 'ความชัดเจน'],
     meaning: {
@@ -567,6 +585,7 @@ const TAROT_CARDS = [
     thai: 'พระจันทร์',
     emoji: '🌙',
     symbol: 'XVIII',
+    image: '/pick-a-card/cards/the_moon.png',
     color: '#C8DCF0',
     keywords: ['ความลึกลับ', 'ภาพลวงตา', 'สัญชาตญาณ', 'ความกลัว'],
     meaning: {
@@ -598,6 +617,7 @@ const TAROT_CARDS = [
     thai: 'พระอาทิตย์',
     emoji: '☀️',
     symbol: 'XIX',
+    image: '/pick-a-card/cards/the_sun.png',
     color: '#FFB84D',
     keywords: ['ความสำเร็จ', 'ความสุข', 'พลังงาน', 'ความชัดเจน'],
     meaning: {
@@ -629,6 +649,7 @@ const TAROT_CARDS = [
     thai: 'การพิพากษา',
     emoji: '📯',
     symbol: 'XX',
+    image: '/pick-a-card/cards/judgement.png',
     color: '#F4D987',
     keywords: ['การตื่นรู้', 'การให้อภัย', 'การเรียก', 'การตัดสิน'],
     meaning: {
@@ -660,6 +681,7 @@ const TAROT_CARDS = [
     thai: 'โลก',
     emoji: '🌍',
     symbol: 'XXI',
+    image: '/pick-a-card/cards/the_world.png',
     color: '#6EC89A',
     keywords: ['ความสมบูรณ์', 'การบรรลุ', 'การเดินทาง', 'การเฉลิมฉลอง'],
     meaning: {
@@ -704,6 +726,19 @@ function buildShareText(card, category, orientation) {
     `ไพ่: ${card.name} (${card.thai}) ${card.emoji}\n` +
     `ทิศทาง: ${oriText}\n\n` +
     `✨ ${card.meaning[category.id][orientation]}\n\n` +
+    `#STARVIA #ดูดวง #ไพ่ยิปซี #${category.name}`;
+}
+
+function buildShareText3(pickedCards, category, combinedText) {
+  const posLabels = ['🔮 อดีต', '✨ ปัจจุบัน', '🌟 อนาคต'];
+  const lines = (pickedCards || []).slice(0, 3).map((item, i) => {
+    const oriText = item.orientation === 'up' ? 'ตั้ง' : 'กลับหัว';
+    return `${posLabels[i]}: ${item.card.name} (${item.card.thai}) ${item.card.emoji} [${oriText}]`;
+  });
+  return `🎴 STARVIA ไพ่ทำนาย 3 ใบ\n` +
+    `หมวด: ${category.name} ${category.emoji}\n\n` +
+    `${lines.join('\n')}\n\n` +
+    `✨ ${combinedText}\n\n` +
     `#STARVIA #ดูดวง #ไพ่ยิปซี #${category.name}`;
 }
 
@@ -755,5 +790,5 @@ function getDailyCard(dateStr) {
 
 // Export for use in other files
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TAROT_CARDS, TAROT_CATEGORIES, buildShareText, getDailyCardCount, incrementDailyCardCount, canDrawFree, getRemainingFree, getDailyCard };
+  module.exports = { TAROT_CARDS, TAROT_CATEGORIES, buildShareText, buildShareText3, getDailyCardCount, incrementDailyCardCount, canDrawFree, getRemainingFree, getDailyCard };
 }

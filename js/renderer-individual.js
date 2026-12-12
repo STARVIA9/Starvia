@@ -165,11 +165,20 @@ function getNextLotteryDraw(){
 }
 
 function buildWindfallLuckHtml(guide, premiumUnlocked){
+  var luckySvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.luckyConstellation === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.luckyConstellation({
+        numbers: guide.luckyNumbers,
+        sacredTime: guide.sacredTime,
+        direction: (guide.direction || '').replace(/^ทิศ/, ''),
+        locked: !premiumUnlocked
+      }) + '</div>'
+    : '';
   // === FREE ZONE: แสดงชัดเจนเสมอ ===
   var html = '<div class="windfall-luck' + (premiumUnlocked ? '' : ' windfall-luck-freemium') + '">'
     + '<div class="wfl-kicker">หวย · ลอตเตอรี่ · ลาภลอย</div>'
     + '<div class="wfl-title">✦ ' + escapeHTML(guide.title) + ' ✦</div>'
     + '<div class="wfl-desc">' + escapeHTML(guide.subtitle) + '</div>'
+    + luckySvg
     + '<div class="wfl-numbers"><span>เลขที่ควรลอง</span>'
     + guide.luckyNumbers.map(function(number, index){ return buildWindfallNumberHtml(number, index, premiumUnlocked); }).join('')
     + '</div>'
@@ -277,126 +286,36 @@ function buildDomainCardV2(domain, isLocked){
   return html;
 }
 
-// Helper: สร้าง domain card สำหรับหมอทัก (ใช้ร่วมกันระหว่าง free/locked)
-function buildSingleDomainCard(domain, isLocked){
-  var phaseClass = domain.phase === 'ขาขึ้น' ? 'mlm-phase-up' : domain.phase === 'ทรงตัว' ? 'mlm-phase-stable' : 'mlm-phase-warn';
-  var phaseEmoji = domain.phase === 'ขาขึ้น' ? '📈' : domain.phase === 'ทรงตัว' ? '⚖️' : '⚠️';
-  
-  var html = '<div class="mlm-domain mlm-domain-moo' + (isLocked ? ' mlm-domain-locked' : '') + '">'
-    + '<div class="mlm-domain-head">'
-    + '<span class="mlm-domain-icon">' + escapeHTML(domain.icon) + '</span>'
-    + '<span class="mlm-domain-label">' + escapeHTML(domain.label) + '</span>'
-    + (domain.phase ? '<span class="mlm-phase ' + phaseClass + '">' + phaseEmoji + ' ' + escapeHTML(domain.phase) + '</span>' : '')
-    + (domain.luckyDay ? '<span class="mlm-lucky-day">🌙 วันที่ ' + escapeHTML(String(domain.luckyDay)) + '</span>' : '')
-    + '</div>'
-    + '<div class="mlm-score-row"><span>จังหวะเดือนนี้</span>'
-    + '<strong>' + escapeHTML(domain.phase || 'ทรงตัว') + '</strong>'
-    + '</div>'
-    + '<div class="mlm-score-bar"><i style="width:' + escapeHTML(String(domain.score || 0)) + '%"></i></div>';
-
-  if (isLocked) {
-    // แสดงแค่ teaser สั้นๆ
-    html += '<div class="mlm-moo-forecast">'
-      + '<p class="mlm-moo-text" style="opacity:.5">' + escapeHTML(domain.teaser || 'ปลดล็อกเพื่อดูรายละเอียด') + '</p>'
-      + '</div>';
-  } else {
-    // แสดงเต็ม
-    if (domain.key === 'career') {
-      html += '<div class="mlm-moo-forecast">'
-        + '<p class="mlm-moo-text">' + escapeHTML(domain.forecast) + '</p>'
-        + '</div>'
-        + '<div class="mlm-action"><span class="mlm-action-icon">🎯</span><strong>สิ่งที่ควรทำ:</strong> ' + escapeHTML(domain.action || '') + '</div>';
-    } else if (domain.key === 'money') {
-      var moneyItems = domain.forecast.split(' — ');
-      html += '<div class="mlm-moo-forecast">'
-        + '<ul class="mlm-money-list">';
-      moneyItems.forEach(function(item, i){
-        if (item && i < 3) html += '<li>💰 ' + escapeHTML(item) + '</li>';
-      });
-      html += '</ul>'
-        + '</div>'
-        + '<div class="mlm-action"><span class="mlm-action-icon">💎</span><strong>เคล็ดลับ:</strong> ' + escapeHTML(domain.action || '') + '</div>';
-    } else if (domain.key === 'windfall') {
-      html += '<div class="mlm-moo-forecast mll-windfall">'
-        + '<p class="mlm-moo-text">' + escapeHTML(domain.forecast) + '</p>'
-        + '</div>';
-      if (domain.luckyDay) {
-        html += '<div class="mlm-lucky-hint"><span class="mlm-lucky-icon">🎰</span><strong>เลขนำโชค:</strong> ลองดูวันที่ ' + escapeHTML(String(domain.luckyDay)) + '</div>';
-      }
-      html += '<div class="mlm-action"><span class="mlm-action-icon">🌟</span><strong>สิ่งที่ควรทำ:</strong> ' + escapeHTML(domain.action || '') + '</div>';
-    } else if (domain.key === 'relationship') {
-      html += '<div class="mlm-moo-forecast">'
-        + '<p class="mlm-moo-text">' + escapeHTML(domain.forecast) + '</p>'
-        + '</div>';
-    } else if (domain.key === 'health') {
-      html += '<div class="mlm-moo-forecast">'
-        + '<p class="mlm-moo-text">' + escapeHTML(domain.forecast) + '</p>'
-        + '</div>'
-        + '<div class="mlm-action"><span class="mlm-action-icon">🏥</span><strong>สัญญาณร่างกาย:</strong> ' + escapeHTML(domain.action || '') + '</div>';
-    } else {
-      html += '<div class="mlm-moo-forecast">'
-        + '<p class="mlm-moo-text">' + escapeHTML(domain.forecast) + '</p>'
-        + '</div>'
-        + '<div class="mlm-action"><span class="mlm-action-icon">✨</span><strong>ควรทำ:</strong> ' + escapeHTML(domain.action || '') + '</div>';
-    }
-    if (domain.omen) {
-      html += '<div class="mlm-omen"><span class="mlm-omen-icon">👁️</span><em>' + escapeHTML(domain.omen) + '</em></div>';
-    }
-  }
-  html += '</div>';
-  return html;
-}
-
 function buildMonthlyLifeMapHtml(model, premiumUnlocked){
+  var todayDay = new Date().getDate();
+  var daysInMonth = (model.calendarDays && model.calendarDays.length) ? model.calendarDays.length : 30;
+  var cautionDays = (model.calendarDays || []).filter(function(d){ return d.tone === 'caution'; }).map(function(d){ return d.day; });
+  var peakDays = (model.calendarDays || []).filter(function(d){ return d.tone === 'career' || d.tone === 'money'; }).slice(0, 6).map(function(d){ return d.day; });
+  var lunarWaveSvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.lunarWave === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.lunarWave({
+        todayDay: todayDay,
+        daysInMonth: daysInMonth,
+        cautionDays: cautionDays,
+        peakDays: peakDays
+      }) + '</div>'
+    : '';
+
   var html = '<div class="monthly-life-map' + (premiumUnlocked ? '' : ' monthly-life-map-freemium') + '">'
-    + '<div class="mlm-kicker">✦ หมอทักประจำเดือน ✦</div>'
+    + '<div class="mlm-kicker">✦ ปฏิทินหมอทักประจำเดือน ✦</div>'
     + '<div class="mlm-title">🔮 ' + escapeHTML(model.title) + '</div>'
     + '<div class="mlm-mystic-intro">'
     + '<p class="mlm-mystic-quote">"ดาวกำลังบอกบางสิ่งกับคุณในเดือนนี้ — ฟังให้ดีแล้วจะเห็นทาง"</p>'
-    + '<p class="mlm-mystic-sub">ทักษาปกรณ์ · นพเคราะห์ · ธาตุเจ้าชะตา</p>'
+    + '<p class="mlm-mystic-sub">คลื่นจังหวะจันทรคติ · ปฏิทิน 30 วัน · จังหวะ 4 สัปดาห์</p>'
     + '</div>'
+    + lunarWaveSvg
     + '<div class="mlm-summary"><strong>🌟 พลังงานหลักของเดือนนี้:</strong> ' + escapeHTML(model.elementFocus) + '</div>'
     + '<div class="mlm-grid">'
     + '<div class="mlm-pill mlm-pill-warn"><span>⚡ วันที่ควรระวัง</span>' + escapeHTML(model.elementWarning) + '</div>'
     + '<div class="mlm-pill mlm-pill-action"><span>✨ สิ่งที่ควรทำ</span>' + escapeHTML(model.elementAction) + '</div>'
     + '</div>';
 
-  html += '<div class="mlm-section-title">✦ 5 ด้านชีวิตที่ดาวจับตา ✦</div>';
-  
-  // หาด้านที่คะแนนสูงสุดสำหรับ free preview
-  var topDomain = null;
-  if (!premiumUnlocked) {
-    topDomain = model.domains.reduce(function(max, d){ return (d.score || 0) > (max.score || 0) ? d : max; }, model.domains[0]);
-  }
-  
-  // === Free preview: top domain แสดงชัดเจน, ด้านอื่นๆ อยู่ใน locked zone ===
-  if (!premiumUnlocked && topDomain) {
-    // แสดง top domain เต็มก่อน (นอก locked zone)
-    html += '<div class="mlm-domains mlm-domains-free">';
-    html += buildSingleDomainCard(topDomain, false);
-    html += '</div>';
-    // แสดงด้านอื่นๆ ใน locked zone
-    html += '<div class="mlm-domains-locked">';
-    html += '<div class="mlm-domains">';
-    model.domains.forEach(function(domain){
-      if (domain.key !== topDomain.key) {
-        html += buildSingleDomainCard(domain, true);
-      }
-    });
-    html += '</div>';
-    html += '</div>';
-  } else {
-    // Premium unlocked — แสดงทั้งหมด
-    html += '<div class="mlm-domains">';
-    model.domains.forEach(function(domain){
-      html += buildSingleDomainCard(domain, false);
-    });
-    html += '</div>';
-  }
-
-
   if (premiumUnlocked) {
-    html += '<div class="mlm-section-title">📅 ปฏิทินวันดีรายเดือน</div><div class="mlm-calendar">';
+    html += '<div class="mlm-section-title">📅 ปฏิทินวันดีรายเดือน (30 วัน) · <span style="font-size:12px;opacity:.85">รวมวันที่ควรระวัง ' + cautionDays.length + ' วัน</span></div><div class="mlm-calendar">';
     model.calendarDays.forEach(function(day){
       html += '<div class="mlm-cal-day mlm-' + escapeHTML(day.tone) + '"><strong>' + day.day + '</strong><span>' + escapeHTML(day.label) + '</span></div>';
     });
@@ -407,23 +326,17 @@ function buildMonthlyLifeMapHtml(model, premiumUnlocked){
       html += '<div class="mlm-week"><strong>' + escapeHTML(week.title) + '</strong><p>' + escapeHTML(week.brief) + '</p><span>' + escapeHTML(week.action) + '</span></div>';
     });
     html += '</div>';
-
-    html += '<div class="mlm-section-title">✦ ภารกิจเสริมดวง 7 วัน ✦</div><div class="mlm-rituals">';
-    model.rituals.forEach(function(ritual, index){
-      html += '<div class="mlm-ritual"><span class="mlm-ritual-day">Day ' + (index + 1) + '</span>' + escapeHTML(ritual) + '</div>';
-    });
-    html += '</div>';
   } else {
-    // แสดง teaser: พลังงานหลัก + ด้านที่เด่นสุด (แสดงเต็มแล้วด้านบน) + สัญญาณเตือน
-    var topDomainName = topDomain ? topDomain.label : '';
-    var lockedDomainNames = model.domains.filter(function(d){ return !topDomain || d.key !== topDomain.key; }).map(function(d){ return d.label; }).join(' · ');
-    html += buildWarningTeaser('ด้านอื่นๆ ที่ยังไม่ได้ดู: ' + lockedDomainNames)
-    + buildConversionCta(
-      '🔮 ดูหมอทักครบทุกด้าน · ปลดล็อก 199 บาท',
-      'ดู ' + lockedDomainNames + ' + ปฏิทินวันดี + สรุปรายสัปดาห์ + ภารกิจเสริมดวง 7 วัน',
-      'รู้ก่อน แก้ก่อน — ไม่ต้องรอให้ปัญหาเกิด',
-      'ดูคำเตือนรายเดือนของฉัน'
-    );
+    html += '<div class="mlm-cal-locked" style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px dashed rgba(212,175,55,0.3);text-align:center;color:var(--tx2);font-size:13px;">'
+      + '🔒 ปฏิทินวันดี-วันที่ควรระวังครบ 30 วัน และจังหวะรายสัปดาห์ 4 สัปดาห์ถูกซ่อนไว้'
+      + '</div>'
+      + buildWarningTeaser('มีวันที่ควรระวัง ' + cautionDays.length + ' วันในเดือนนี้ — เช็กปฏิทินเต็มก่อนนัดเรื่องสำคัญ')
+      + buildConversionCta(
+        '🔮 เปิดปฏิทินหมอทักครบ 30 วัน · ปลดล็อก 199 บาท',
+        'ปฏิทินวันดี-วันระวังครบทั้งเดือน + สรุปจังหวะรายสัปดาห์ 4 สัปดาห์',
+        'รู้ก่อน วางแผนก่อน — ไม่ต้องรอให้สะดุด',
+        'ดูคำเตือนรายเดือนของฉัน'
+      );
   }
 
   html += '</div>';
@@ -501,255 +414,12 @@ function go0(){
   }, 300);
 }
 
-// ===== PERSONALIZED LIFE GRAPH =====
-// คำนวณกราฟชีวิตเฉพาะบุคคลจาก ดาวเจ้าชะตา + ธาตุ + อายุ
-// แทนที่ LIFE_BANDS แบบเดิมที่เหมือนกันทุกคน
-var PLANET_PIVOT_AGES = {
-  'อาทิตย์': [21, 28, 35, 42, 56],
-  'จันทร์':  [18, 25, 33, 40, 52],
-  'อังคาร':  [20, 27, 32, 38, 45],
-  'พุธ':    [17, 23, 30, 37, 44],
-  'พฤหัสบดี':[24, 32, 40, 48, 60],
-  'ศุกร์':  [22, 29, 36, 43, 55],
-  'เสาร์':  [27, 35, 42, 49, 58],
-  'ราหู':   [19, 26, 34, 41, 50],
-  'เกตุ':   [19, 26, 34, 41, 50],
-  'พระจันทร์': [18, 25, 33, 40, 52]
-};
-
-var LIFE_PHASE_LABELS = ['รากฐาน', 'ค้นหาตัวเอง', 'ทดสอบโลก', 'ตั้งหลัก', 'สร้างตัว', 'ส่งต่อ'];
-
-function buildPersonalLifeGraph(p, ageY) {
-  var pivotAges = PLANET_PIVOT_AGES[p.n] || PLANET_PIVOT_AGES['อาทิตย์'];
-  var el = p.el || 'ดิน';
-
-  // Build phases from pivot ages
-  var phases = [];
-  var prevAge = 0;
-  for (var i = 0; i < pivotAges.length; i++) {
-    phases.push({ from: prevAge, to: pivotAges[i], label: LIFE_PHASE_LABELS[i] || ('ช่วงที่ ' + (i+1)) });
-    prevAge = pivotAges[i];
-  }
-  // Final phase
-  phases.push({ from: prevAge, to: 99, label: LIFE_PHASE_LABELS[LIFE_PHASE_LABELS.length - 1] || 'ส่งต่อ' });
-
-  // Element-based energy curve
-  var energyCurves = {
-    'ไฟ': [35, 70, 85, 65, 90, 75],
-    'ดิน': [30, 45, 55, 65, 75, 85],
-    'ลม': [40, 60, 50, 70, 55, 80],
-    'น้ำ': [30, 55, 60, 75, 70, 90]
-  };
-  var curve = energyCurves[el] || energyCurves['ดิน'];
-
-  // Assign energy to each phase
-  for (var j = 0; j < phases.length; j++) {
-    phases[j].energy = curve[j] || 50;
-    phases[j].color = getEnergyColor(phases[j].energy);
-  }
-
-  // Find current phase
-  var currentPhase = 0;
-  for (var k = 0; k < phases.length; k++) {
-    if (ageY >= phases[k].from && ageY < phases[k].to) {
-      currentPhase = k;
-      break;
-    }
-  }
-
-  // Calculate progress within current phase (0-100%)
-  var cp = phases[currentPhase];
-  var phaseSpan = cp.to - cp.from;
-  var progress = phaseSpan > 0 ? Math.min(100, Math.round(((ageY - cp.from) / phaseSpan) * 100)) : 50;
-
-  // Element-specific current insight
-  var elementInsights = {
-    'ไฟ': ['พลังนำ — ใช้ความกล้าเปิดทาง แต่อย่าลืมฟังคนรอบตัว', 'จังหวะลุย — ถึงเวลาลงมือ แต่วางแผนก่อนพุ่ง', 'ช่วงพัก — ใช้เวลาฟื้นพลังก่อนลุยต่อ', 'หัวเลี้ยว — ตัดสินใจใหญ่รออยู่ ใจเย็น ๆ'],
-    'ดิน': ['สร้างฐาน — มั่นคงทีละก้อน ไม่ต้องรีบ', 'ช่วงผลิดอก — สิ่งที่อดทนไว้กำลังผลิผล', 'ปรับดิน — ถึงเวลาเปลี่ยนวิธี ไม่ใช่เป้าหมาย', 'เก็บเกี่ยว — รับผลจากความเพียรที่ผ่านมา'],
-    'ลม': ['เปิดรับ — ไอเดียใหม่กำลังมา เลือกให้ดี', 'สื่อสาร — คำพูดมีพลังกว่าที่คิด', 'โฟกัส — รวมพลังไปที่เรื่องเดียวให้จบ', 'กระจาย — ถึงเวลาต่อยอดสิ่งที่ทำสำเร็จ'],
-    'น้ำ': ['ฟังใจ — สัญชาตญาณกำลังบอกอะไรบางอย่าง', 'ไหลตาม — อย่าฝืนธรรมชาติของจังหวะชีวิต', 'ลึกขึ้น — เข้าใจตัวเองในระดับที่ลึกกว่าเดิม', 'รวมพลัง — อารมณ์และเหตุผลประสานกัน']
-  };
-  var insights = elementInsights[el] || elementInsights['ดิน'];
-  var insightIdx = currentPhase >= insights.length ? insights.length - 1 : currentPhase;
-  var insight = insights[insightIdx];
-
-  return {
-    phases: phases,
-    currentPhase: currentPhase,
-    currentAge: ageY,
-    progress: progress,
-    element: el,
-    planetName: p.n,
-    planetSymbol: p.s,
-    planetColor: p.c,
-    insight: insight,
-    phaseLabel: cp.label
-  };
-}
-
-function getEnergyColor(energy) {
-  if (energy >= 80) return '#4CAF50';
-  if (energy >= 65) return '#8BC34A';
-  if (energy >= 50) return '#FFC107';
-  if (energy >= 35) return '#FF9800';
-  return '#F44336';
-}
-
-function buildLifeGraphHtml(graph) {
-  var html = '<div class="life-graph-card">'
-    + '<div class="lg-header">'
-    + '<span class="lg-planet" style="color:' + graph.planetColor + '">' + graph.planetSymbol + '</span>'
-    + '<div><div class="lg-title">✦ กราฟชีวิตเฉพาะบุคคล ✦</div>'
-    + '<div class="lg-subtitle">จุดเปลี่ยนชีวิตคำนวณจากดาว' + graph.planetName + ' · ธาตุ' + graph.element + '</div></div>'
-    + '</div>';
-
-  // Phase labels above bars
-  html += '<div class="lg-phase-labels">';
-  for (var i = 0; i < graph.phases.length; i++) {
-    var ph = graph.phases[i];
-    var isCurrent = (i === graph.currentPhase);
-    var labelClass = isCurrent ? ' lg-phase-current' : '';
-    html += '<span class="lg-phase-label' + labelClass + '">' + ph.label + '<small>' + ph.from + '</small></span>';
-  }
-  html += '</div>';
-
-  // Timeline bar
-  html += '<div class="lg-timeline">';
-  for (var i2 = 0; i2 < graph.phases.length; i2++) {
-    var ph2 = graph.phases[i2];
-    var isCurrent2 = (i2 === graph.currentPhase);
-    var barClass2 = isCurrent2 ? ' lg-bar-current' : '';
-    var barStyle2 = 'background:' + ph2.color + ';height:' + (20 + ph2.energy * 0.3) + 'px';
-    html += '<div class="lg-bar' + barClass2 + '" style="' + barStyle2 + '">';
-    if (isCurrent2) {
-      var nextPivot2 = (i2 + 1 < graph.phases.length) ? graph.phases[i2 + 1].from : 99;
-      var yearsLeft2 = nextPivot2 - graph.currentAge;
-      html += '<span class="lg-marker">▼ ' + graph.currentAge + ' ปี</span>';
-    }
-    html += '</div>';
-  }
-  html += '</div>';
-
-  // Age labels below
-  html += '<div class="lg-ages">';
-  for (var j = 0; j < graph.phases.length; j++) {
-    html += '<span>' + graph.phases[j].from + '</span>';
-  }
-  html += '<span>' + (graph.phases[graph.phases.length-1].to || 99) + '</span>';
-  html += '</div>';
-
-  // Current phase card
-  var cp = graph.phases[graph.currentPhase];
-  var nextPivotForDisplay = (graph.currentPhase + 1 < graph.phases.length) ? graph.phases[graph.currentPhase + 1].from : 99;
-  var yearsToNext = nextPivotForDisplay - graph.currentAge;
-  html += '<div class="lg-current">'
-    + '<div class="lg-current-badge" style="background:' + cp.color + '">● ' + cp.label + ' · ' + cp.from + '–' + cp.to + ' ปี</div>'
-    + '<div class="lg-current-age">ตอนนี้ ' + graph.currentAge + ' ปี → จุดเปลี่ยนถัดไปที่ ' + nextPivotForDisplay + ' ปี (อีก ' + yearsToNext + ' ปี)</div>'
-    + '<div class="lg-insight">' + graph.insight + '</div>'
-    + '</div>';
-
-  // Element guide (1 line)
-  html += '<div class="lg-element-tip">'
-    + '<span style="color:' + graph.planetColor + '">✦</span> '
-    + 'พลังธาตุ' + graph.element + 'ช่วงนี้: ' + getElementPhaseTip(graph.element, graph.currentPhase)
-    + '</div>';
-
-  html += '</div>';
-  return html;
-}
-
-function getElementPhaseTip(element, phase) {
-  var tips = {
-    'ไฟ': ['เริ่มต้นด้วยความกล้า — แต่อย่าลืมตั้งหลักก่อนกระโดด', 'ไฟแรงไปถูกทาง — เลือกโฟกัสหนึ่งเรื่องแล้วลุย', 'เปลวไฟต้องพัก — ถอยก่อนเพื่อก้าวไกลกว่า'],
-    'ดิน': ['ค่อยเป็นค่อยไป — ทีละก้อนสร้างฐานให้แข็งแรง', 'รากฐานเริ่มมั่น — ถึงเวลาขยายผลอย่างมั่นคง', 'เก็บเกี่ยวผลจากความอดทน — สิ่งที่ผ่านมาทั้งหมดกำลังออกดอก'],
-    'ลม': ['เปิดรับทุกทิศทาง — แต่อย่ากระจัดกระจาย', 'จับทิศทางได้แล้ว — โฟกัสลมให้เป็นพลังเดียว', 'ใช้สายลมที่สะสม — พัดพาสิ่งที่สร้างไว้ให้กว้างไกล'],
-    'น้ำ': ['เรียนรู้ที่จะไหล — อย่าฝืนธรรมชาติของตัวเอง', 'น้ำขึ้น — พลังอารมณ์และเหตุผลกำลังสมดุล', 'น้ำลึก — ความเข้าใจที่สะสมมาจะนำทางคุณ']
-  };
-  var elTips = tips[element] || tips['ดิน'];
-  var idx = phase >= 3 ? 2 : (phase >= 2 ? 1 : 0);
-  return elTips[idx];
-}
-
-// ===== OLD LIFE BANDS (เก็บไว้ให้ buildLifeTimeline ยังทำงานได้) =====
-var LIFE_BANDS = [
-  {from:0,to:7,key:'root',title:'รากฐานความปลอดภัย',life:'วัยนี้ชีวิตผูกกับบ้าน ความอบอุ่น และการอ่านอารมณ์ของคนรอบตัว',survive:'ผ่านมาได้ด้วยการสังเกต เรียนรู้จากผู้ใหญ่ และหาจุดที่ตัวเองรู้สึกปลอดภัย',unlock:'ถ้ายังไม่ค่อยมั่นคงทางใจ ให้ฝึกบอกความต้องการของตัวเองและสร้างพื้นที่สงบ',prep:'ฝึกพักใจ ไม่แบกอารมณ์คนอื่น และเชื่อว่าคุณสมควรได้รับความรักแบบปลอดภัย'},
-  {from:8,to:14,key:'learn',title:'เริ่มรู้จักตัวเอง',life:'เริ่มเปรียบเทียบตัวเองกับคนอื่น และเริ่มถามว่า “ฉันเป็นใคร”',survive:'ผ่านมาได้ด้วยการเรียนรู้เร็ว มีครู เพื่อน หรือหนังสือเป็นตัวช่วย',unlock:'ถ้ายังไม่มั่นใจในคุณค่า ให้ลดการเปรียบเทียบและจดสิ่งที่ทำได้จริง',prep:'ฝึกพื้นฐานวินัยและทักษะที่ใช้ได้จริง เพื่อให้ความมั่นใจมาจากผลงาน'},
-  {from:15,to:21,key:'identity',title:'ทดสอบตัวตน',life:'วัยนี้เต็มไปด้วยการทดลองเส้นทาง ความรักแรก และแรงกดดันเรื่องอนาคต',survive:'ผ่านมาได้ด้วยความกล้าเริ่มใหม่และยอมรับว่าตัวเองยังไม่ต้องรู้ทุกอย่าง',unlock:'ถ้ายังติดความกลัวผิด ให้ฝึกตัดสินใจจากข้อมูลจริงมากกว่าความรู้สึกชั่ววูบ',prep:'หาความถนัดให้เจอจากการลองหลายแบบ แล้วเริ่มเลือกทางที่ใช่'},
-  {from:22,to:28,key:'launch',title:'ตั้งหลักชีวิต',life:'เป็นช่วงตั้งหลักเรื่องงาน เงิน และสถานะในชีวิต',survive:'ผ่านมาได้ด้วยการลงมือทำให้เป็นรูปธรรม และหาคนช่วยงานที่ไว้ใจได้',unlock:'ถ้ายังสวิงง่าย ให้ฝึกวางแผนและจัดลำดับความสำคัญ',prep:'เตรียมรับความรับผิดชอบที่ใหญ่ขึ้น ทั้งหน้าที่การงานและความสัมพันธ์จริงจัง'},
-  {from:29,to:35,key:'build',title:'สร้างฐานมั่นคง',life:'เป็นช่วงสร้างฐานให้แน่น งาน เงิน บ้าน และขอบเขตชีวิตเริ่มชัด',survive:'ผ่านมาได้ด้วยความสม่ำเสมอและความอดทนต่อแรงกดดัน',unlock:'ถ้ายังเหนื่อยกับการแบกทุกอย่าง ให้ฝึกขอความช่วยเหลือและแบ่งงาน',prep:'เตรียมเจอการตัดสินใจใหญ่เกี่ยวกับทรัพย์สิน ครอบครัว และทิศทางชีวิต'},
-  {from:36,to:42,key:'lead',title:'รับบทผู้นำ',life:'ชีวิตเริ่มให้คุณรับบทผู้นำ ดูแลคนอื่น และตัดสินใจแทนหลายอย่าง',survive:'ผ่านมาได้ด้วยการยอมเป็นเจ้าของผลลัพธ์ ไม่หนีปัญหา',unlock:'ถ้ายังเผลอใช้แต่พลังตัวเอง ให้ฝึกไว้ใจคนอื่นและมอบหมายงาน',prep:'เตรียมรับบทที่ต้องมีวุฒิภาวะสูงขึ้น ทั้งในงานและบ้าน'},
-  {from:43,to:50,key:'expand',title:'ขยายอิทธิพล',life:'เป็นช่วงขยายอิทธิพล ผลงาน และฐานะ ให้สิ่งที่ทำเริ่มออกผลกว้าง',survive:'ผ่านมาได้ด้วยการมองภาพใหญ่และเลือกสิ่งที่คุ้มค่าจริงๆ',unlock:'ถ้ายังไหลไปตามแรงกระเพื่อมภายนอก ให้ฝึกโฟกัสเรื่องหลักเพียงไม่กี่เรื่อง',prep:'เตรียมเจอความรับผิดชอบที่มากขึ้น พร้อมโอกาสเลื่อนขั้นหรือขยายกิจการ'},
-  {from:51,to:60,key:'mentor',title:'ส่งต่อประสบการณ์',life:'ช่วงนี้คุณเริ่มเป็นคนส่งต่อประสบการณ์มากกว่าไล่ล่าพิสูจน์ตัวเอง',survive:'ผ่านมาได้ด้วยความนิ่ง ความเชื่อมั่น และการแบ่งปันความรู้',unlock:'ถ้ายังไม่ยอมปล่อยมือ ให้ฝึกเป็นโค้ชแทนการคุมทุกอย่าง',prep:'เตรียมวางระบบให้สิ่งที่สร้างไว้ทำงานต่อได้เอง'},
-  {from:61,to:120,key:'legacy',title:'วางมรดกชีวิต',life:'ช่วงชีวิตเน้นคุณภาพใจ ความสงบ และการส่งต่อสิ่งสำคัญ',survive:'ผ่านมาได้ด้วยการยอมรับสิ่งที่เปลี่ยนไม่ได้ และรักษาสิ่งที่มีคุณค่า',unlock:'ถ้ายังยึดติดกับบทเดิม ให้ฝึกปล่อยวางและใช้ชีวิตให้เบาขึ้น',prep:'เตรียมจัดการมรดกชีวิต ทั้งความรู้ ทรัพย์สิน และเรื่องที่อยากส่งต่อ'}
-];
-
-var LIFE_ELEMENT_GUIDE = {
-  'ไฟ': {root:'รอดด้วยความกล้า แต่ต้องฝึกหยุดก่อนตัดสินใจ', learn:'อย่าปล่อยให้ไฟในหัวเผาใจตัวเอง', identity:'ใช้พลังเริ่มต้นสิ่งใหม่อย่างมีสติ', launch:'วางแผนก่อนพุ่ง', build:'คุมอีโก้และแบ่งหน้าที่ให้เป็น', lead:'ใช้บารมีสร้างทีม ไม่ใช่คุมทุกอย่าง', expand:'พลังของคุณจะพาไปไกลเมื่อโฟกัสเป็น', mentor:'ส่งต่อไฟให้คนอื่นโดยไม่เผาตัวเอง', legacy:'ปล่อยให้แสงของคุณเป็นแรงบันดาลใจ'},
-  'ดิน': {root:'รอดด้วยความอดทนและการมีฐานที่มั่นคง', learn:'เชื่อในผลงานเล็กๆ ที่ทำซ้ำได้', identity:'ยอมให้ชีวิตไม่ต้องเป๊ะเสมอ', launch:'สร้างระบบก่อนค่อยขยาย', build:'ความมั่นคงมาเมื่อคุณยืดหยุ่น', lead:'เป็นเสาหลัก แต่ไม่ต้องแบกคนเดียว', expand:'เลือกทางที่คุ้มค่าจริงๆ', mentor:'สอนคนอื่นด้วยวิธีที่ทำได้จริง', legacy:'เก็บรักษาคุณค่าที่สร้างไว้ให้ดี'},
-  'ลม': {root:'รอดด้วยไหวพริบและการสื่อสาร', learn:'หาคำตอบจากการเรียนรู้และลงมือเขียนลงแผน', identity:'ลองหลายทางได้ แต่ต้องฟังเสียงตัวเอง', launch:'ปิดจบสิ่งสำคัญให้เป็น', build:'โฟกัสลึกกว่าเดิม แล้วผลจะมา', lead:'ใช้คำพูดสร้างแรงบันดาลใจ', expand:'ความคิดจะกลายเป็นเงินเมื่อคุณเลือกเรื่องหลัก', mentor:'ส่งต่อความรู้แบบเป็นระบบ', legacy:'ทิ้งระบบความคิดที่ชัดเจนไว้ให้คนรุ่นหลัง'},
-  'น้ำ': {root:'รอดด้วยความรู้สึกไวและการอ่านบรรยากาศ', learn:'ฟังหัวใจตัวเองก่อนจะฟังคนอื่นมากเกินไป', identity:'อย่าให้ความกลัวถูกปฏิเสธคุมชีวิต', launch:'ตั้งขอบเขตเวลาทำงานและความสัมพันธ์', build:'แยกอารมณ์ออกจากภาระ', lead:'เป็นผู้นำที่ปลอดภัย ไม่ใช่ผู้แบกรับทุกอย่าง', expand:'ความเมตตาเป็นพลัง เมื่อคุณไม่ทิ้งตัวเอง', mentor:'สอนคนอื่นเรื่องการดูแลใจ', legacy:'ทิ้งความอบอุ่นและความเข้าใจไว้เป็นมรดก'}
-};
-
-function fmtAgeRange(b){
-  return b.to >= 120 ? (b.from + ' ปีขึ้นไป') : (b.from + '–' + b.to + ' ปี');
-}
-
-function getLifeBandIndex(ageY){
-  for (var i = 0; i < LIFE_BANDS.length; i++) {
-    if (ageY >= LIFE_BANDS[i].from && ageY <= LIFE_BANDS[i].to) return i;
-  }
-  return LIFE_BANDS.length - 1;
-}
-
-function buildLifeTimeline(kind, p, ageY, ageM){
-  var idx = getLifeBandIndex(ageY);
-  var bands;
-  var heading;
-  var lead;
-
-  if (kind === 'past') {
-    bands = LIFE_BANDS.slice(Math.max(0, idx - 2), idx);
-    if (!bands.length) bands = [LIFE_BANDS[0]];
-    heading = 'อดีต · สิ่งที่หล่อหลอมคุณ';
-    lead = 'ช่วงวัยก่อนหน้าที่อธิบายว่าคุณผ่านชีวิตมาได้อย่างไร และอะไรกลายเป็นรากนิสัยในวันนี้';
-  } else if (kind === 'present') {
-    bands = [LIFE_BANDS[idx]];
-    heading = 'ปัจจุบัน · สิ่งที่ชีวิตกำลังทดสอบ';
-    lead = 'ช่วงวัยที่กำลังบอกว่าตอนนี้ชีวิตต้องการให้คุณปรับอะไร เพื่อไม่ให้วนกลับไปเจอปัญหาเดิม';
-  } else {
-    bands = LIFE_BANDS.slice(idx + 1, idx + 3);
-    if (!bands.length) bands = [LIFE_BANDS[LIFE_BANDS.length - 1]];
-    heading = 'อนาคต · สิ่งที่ควรเตรียมรับมือ';
-    lead = 'ช่วงวัยถัดไปที่กำลังรอคุณอยู่ พร้อมสิ่งที่ควรฝึกไว้ล่วงหน้าเพื่อให้รับมือได้มั่นคงกว่าเดิม';
-  }
-
-  var elGuide = LIFE_ELEMENT_GUIDE[p.el] || LIFE_ELEMENT_GUIDE['ไฟ'];
-  var html = '<div style="font-size:14px; line-height:1.9; color:var(--tx); margin-bottom:12px;">'
-    + '<strong class="hl-gold">✦ ' + heading + ' ✦</strong><br>' + lead + '<br>'
-    + '<span style="color:var(--tx2); font-size:12px;">อายุปัจจุบัน: ' + ageY + ' ปี ' + ageM + ' เดือน · ธาตุ' + p.el + '</span>'
-    + '</div>';
-
-  bands.forEach(function(b){
-    html += '<div style="margin-bottom:14px; padding:14px 15px; border-radius:14px; border:1px solid rgba(201,162,39,.16); border-left:4px solid ' + p.c + '; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));">'
-      + '<div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">'
-      + '<div style="font-size:12px; letter-spacing:.08em; color:#C9A227; font-weight:700;">' + fmtAgeRange(b) + '</div>'
-      + '<div style="font-size:13px; color:#fff; font-weight:700;">' + b.title + '</div>'
-      + '</div>'
-      + '<div style="font-size:13px; line-height:1.85; color:var(--tx); margin-bottom:8px;"><strong class="hl-gold">ชีวิตช่วงนี้:</strong> ' + b.life + '</div>'
-      + '<div style="font-size:13px; line-height:1.85; color:var(--tx); margin-bottom:8px;"><strong class="hl-gold">ผ่านมาได้ด้วย:</strong> ' + b.survive + '</div>'
-      + '<div style="font-size:13px; line-height:1.85; color:var(--tx); margin-bottom:8px;"><strong class="hl-gold">ถ้ายังไม่ปลดล็อก:</strong> ' + b.unlock + '</div>'
-      + '<div style="font-size:13px; line-height:1.85; color:var(--tx);"><strong class="hl-gold">เตรียมตัว:</strong> ' + b.prep + '</div>'
-      + '<div style="margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(0,0,0,.18); color:var(--tx2); font-size:12px; line-height:1.7;"><strong style="color:#C9A227;">กุญแจของธาตุ' + p.el + ':</strong> ' + elGuide[b.key] + '</div>'
-      + '</div>';
-  });
-
-  return html;
-}
+// V1 dead life graph & timeline code removed; V2 lives in js/life-graph.js.
 
 var __collapsibleIdCounter = 0;
 // ===== Easy summary (สรุปเข้าใจง่าย vs แบบละเอียด) — 11 ต.ค.69 =====
 // การ์ดสั้น 3 ข้อสำหรับผู้สูงอายุ + ปุ่มฟังเสียง ไม่แตะ logic เดิม
-function buildEasySummary(briefData, topDomains){
+function buildEasySummary(briefData, topDomains, compatScore){
   var esc = (typeof escapeHTML === 'function') ? escapeHTML : function(s){ return String(s == null ? '' : s); };
   // พ่อสั่ง 13 ต.ค.69: แถบสรุปเป็นเรื่องชีวิตประจำวัน ไม่เน้นการงาน
   var EASY_DOMAIN_SHORT = {luck:'โชค', money:'การเงิน', health:'สุขภาพ', relationship:'ความรัก', career:'การงาน', supporters:'คนอุปถัมภ์'};
@@ -758,13 +428,24 @@ function buildEasySummary(briefData, topDomains){
     var names = topDomains.slice(0, 2).map(function(d){ var lbl = EASY_DOMAIN_SHORT[d.key] || d.label; return lbl + ' ' + d.score + '/100'; }).join(' · ');
     topLine = '<li><span class="easy-ico">🌟</span><span><strong>ช่วงนี้เด่นเรื่อง:</strong> ' + esc(names) + '</span></li>';
   }
+  var dailyCompassSvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.dailyCompass === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.dailyCompass({
+        birthEl: briefData.birthElement || briefData.element || 'ไฟ',
+        todayEl: briefData.element || 'ไฟ',
+        score: compatScore || 82,
+        topDomains: (topDomains || []).slice(0, 2).map(function(d){
+          return { label: EASY_DOMAIN_SHORT[d.key] || d.label, score: d.score };
+        })
+      }) + '</div>'
+    : '';
   var html = '<div class="easy-summary" id="easy-summary">'
-    + '<span class="easy-kicker">✦ สรุปเข้าใจง่ายใน 30 วินาที ✦</span>'
+    + '<span class="easy-kicker">✦ สรุปเข้าใจง่ายใน 30 วินาที · ประจำ' + esc(briefData.label || 'วันนี้') + ' ✦</span>'
     + '<div class="easy-title">วันนี้ควรทำอะไร สรุปสั้นๆ</div>'
+    + dailyCompassSvg
     + '<ul class="easy-list">'
     + '<li><span class="easy-ico">🎯</span><span><strong>ควรทำ:</strong> ' + esc(briefData.focus) + '</span></li>'
     + '<li><span class="easy-ico">⚠️</span><span><strong>ระวัง:</strong> ' + esc(briefData.warning) + '</span></li>'
-    + '<li><span class="easy-ico">🙏</span><span><strong>ทำเลย:</strong> ' + esc(briefData.action) + '</span></li>'
+    + '<li><span class="easy-ico">✨</span><span><strong>ทำเลย:</strong> ' + esc(briefData.action) + '</span></li>'
     + topLine
     + '</ul>'
     + '<div class="easy-btn-row">'
@@ -910,8 +591,11 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     wkFull += '<div class="ep-section"><div class="ep-title">✦ แบบฝึกหัด 7 วันสำหรับธาตุ' + p.el + ' ✦</div>' + practiceRows + '</div>';
   }
 
-  // 3. พลังแห่งราศี
-  var zi = (typeof ZODIAC_IDENTITIES !== 'undefined' && ZODIAC_IDENTITIES[r.n]) ? ZODIAC_IDENTITIES[r.n] : null;
+  // 3. พลังแห่งราศี (รองรับทั้ง 'ตุล' และ 'ตุลย์')
+  var rLookup = (r && r.n === 'ตุล') ? 'ตุลย์' : (r && r.n === 'ตุลย์' ? 'ตุล' : (r && r.n));
+  var zi = (typeof ZODIAC_IDENTITIES !== 'undefined' && r && r.n)
+    ? (ZODIAC_IDENTITIES[r.n] || ZODIAC_IDENTITIES[rLookup] || null)
+    : null;
   if (zi) {
     var replaceRows = (zi.replaceTable || []).map(function(t) {
       return '<tr><td>' + escapeHTML(t.old) + '</td><td>' + escapeHTML(t.new) + '</td></tr>';
@@ -930,7 +614,7 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
       + '<span style="font-size:12px; color:var(--tx2);">' + (r.add || '') + '</span>';
   }
 
-  // 4. พลังงานเสริมดวง (Standalone Card)
+  // 4. พลังงานเสริมดวง (Single Source of Truth สำหรับ Pillar 1)
   var POWER_ELEMENTS = [
     { num: '1·4·5', c1: '#4CAF50', c1n: 'เขียว', c2: '#9C27B0', c2n: 'ม่วง' }, // 0
     { num: '2·4·6', c1: '#9C27B0', c1n: 'ม่วง', c2: '#FF9800', c2n: 'ส้ม' }, // 1
@@ -940,14 +624,29 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     { num: '2·3·6', c1: '#E91E63', c1n: 'ชมพู', c2: '#4CAF50', c2n: 'เขียว' }, // 5
     { num: '3·7·8', c1: '#2196F3', c1n: 'ฟ้า', c2: '#F44336', c2n: 'แดง' }  // 6
   ];
-  var pe = POWER_ELEMENTS[dayOfWeek];
+  var ENH_DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  var enhDayName = ENH_DAYS[dayOfWeek] || 'อาทิตย์';
+  var yeData = (typeof YEARLY_ENHANCEMENT !== 'undefined' && YEARLY_ENHANCEMENT[enhDayName]) ? YEARLY_ENHANCEMENT[enhDayName] : null;
+  var pe = POWER_ELEMENTS[dayOfWeek] || POWER_ELEMENTS[0];
+  var canonicalDirection = (yeData && yeData.direction) ? yeData.direction : 'ทิศตะวันออกเฉียงเหนือ';
+  var enhancerCompassSvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.enhancerCompass === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.enhancerCompass({
+        direction: canonicalDirection.replace(/^ทิศ/, ''),
+        color1: { name: pe.c1n, hex: pe.c1 },
+        color2: { name: pe.c2n, hex: pe.c2 },
+        numbers: pe.num.split('·'),
+        locked: !premiumUnlocked
+      }) + '</div>'
+    : '';
   var powerTip = premiumUnlocked
-    ? '<div class="pc-desc"><span class="hl-gold">เคล็ดลับ:</span> ใช้เลข <strong>' + pe.num + '</strong> ต่อท้ายชื่อไลน์/รหัสผ่าน และใช้สี <strong>' + pe.c1n + '/' + pe.c2n + '</strong> เป็นภาพพื้นหลังมือถือในวันสำคัญ เพื่อปรับคลื่นพลังงานดึงดูดความสำเร็จ</div>'
-    : '<div class="pc-desc"><span class="hl-gold">ฟรี:</span> เลขและสีมงคลสำหรับแชร์หรือใช้เป็นแรงบันดาลใจประจำวัน · ปลดล็อกพรีเมียม เพื่อดูวิธีใช้เชิงลึก</div>';
+    ? '<div class="pc-desc"><span class="hl-gold">เคล็ดลับ:</span> ใช้เลข <strong>' + pe.num + '</strong> ต่อท้ายชื่อไลน์/รหัสผ่าน และใช้สี <strong>' + pe.c1n + '/' + pe.c2n + '</strong> เป็นภาพพื้นหลังมือถือในวันสำคัญ ร่วมกับ<strong>' + escapeHTML(canonicalDirection) + '</strong> เพื่อปรับคลื่นพลังงานดึงดูดความสำเร็จ</div>'
+    : '<div class="pc-desc"><span class="hl-gold">ฟรี:</span> ทิศมงคลประจำวันเกิดคือ <strong>' + escapeHTML(canonicalDirection) + '</strong> · ปลดล็อกพรีเมียมเพื่อดูสีและเลขเสริมดวงครบชุด</div>';
   var powerCardHtml = '<div class="power-card">'
-    + '<div class="pc-header"><span style="font-size:16px;">✨</span> พลังงานเสริมดวง</div>'
+    + '<div class="pc-header"><span style="font-size:16px;">✨</span> พลังงานเสริมดวง · ทิศ สี และเลขมงคล</div>'
+    + enhancerCompassSvg
     + '<div class="pc-grid">'
     + '<div class="pc-item"><div class="pc-title">🔢 เลขขับเคลื่อนชีวิต</div><div class="pc-value">' + (premiumUnlocked ? pe.num : '●-●-●') + '</div></div>'
+    + '<div class="pc-item"><div class="pc-title">🧭 ทิศมงคลประจำวันเกิด</div><div class="pc-value" style="font-size:14px">' + escapeHTML(canonicalDirection) + '</div></div>'
     + '<div class="pc-item"><div class="pc-title">🎨 สีเสริมออร่า</div>'
     + '<div class="pc-colors">'
     + (premiumUnlocked
@@ -957,39 +656,7 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     + '</div></div>'
     + '</div>'
     + powerTip
-    + '</div>' // ปิด power-card
-    // ปุ่มเซฟรูปภาพถูกเอาออกตามคำขอผู้ใช้
-
-  var karma = buildKarmaMirror(p, dayOfWeek);
-  var karmaFull = '<div class="karma-card' + (premiumUnlocked ? '' : ' is-locked') + '">'
-    + '<div class="karma-kicker">พิมพ์เขียวชีวิตไทย</div>'
-    + '<div class="karma-title">✦ ' + escapeHTML(karma.title) + ' ✦</div>'
-    + '<div class="karma-desc">' + escapeHTML(karma.intro) + '</div>'
-    + '<div class="karma-grid">'
-    + '<div class="karma-item"><strong>รูปแบบที่มักวนซ้ำ</strong><br>' + escapeHTML(karma.pattern) + '</div>'
-    + '<div class="karma-item"><strong>บทเรียนของดาว</strong><br>' + escapeHTML(karma.lesson) + '</div>'
-    + '<div class="karma-item"><strong>เงาจากวันเกิด</strong><br>' + escapeHTML(karma.weekdayShadow) + '</div>'
-    + '<div class="karma-item"><strong>สิ่งที่ควรทำเดือนนี้</strong><br>' + escapeHTML(karma.action) + '</div>'
-    + '</div>'
-    + '<div class="karma-ritual"><span>พิธีเล็ก ๆ 7 วัน:</span> ' + escapeHTML(karma.ritual) + '</div>'
     + '</div>';
-  var karmaHtml = karmaFull;
-  if (!premiumUnlocked) {
-    // แสดง teaser: ชื่อ + บทเรียน แต่ล็อกรายละเอียด
-    karmaHtml = '<div class="karma-card">'
-      + '<div class="karma-kicker">พิมพ์เขียวชีวิตไทย</div>'
-      + '<div class="karma-title">✦ ' + escapeHTML(karma.title) + ' ✦</div>'
-      + '<div class="karma-desc">' + escapeHTML(karma.intro) + '</div>'
-      + buildTeaserReveal('✦ บทเรียนของดาว ✦', escapeHTML(karma.lesson))
-      + buildWarningTeaser('คุณมีรูปแบบชีวิตที่วนซ้ำอยู่ — รูปแบบนี้เกิดจากอะไร และจะแก้ยังไง?')
-      + buildConversionCta(
-        '🪞 ดูกระจกกรรมของคุณ · ปลดล็อก 199 บาท',
-        'รูปแบบที่วนซ้ำ + เงาจากวันเกิด + สิ่งที่ควรทำเดือนนี้ + พิธีเล็กๆ 7 วัน',
-        'เข้าใจอดีต เปลี่ยนอนาคต — เริ่มจากวันนี้',
-        'เปิดรูปแบบชีวิตที่วนซ้ำของฉัน'
-      )
-      + '</div>';
-  }
 
   // ═══ Life Graph V2 — คำนวณก่อน ใช้ร่วมกับ Domain ═══
   var lifeGraph = buildPersonalLifeGraphV2(birthDay, birthMonth, birthYearBE, ageY, p);
@@ -997,6 +664,17 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
 
   // ═══ Life Domain Forecast V2 — เฉพาะบุคคล เชื่อม Life Graph ═══
   var domainMatrix = buildLifeDomainForecastV2(birthDay, birthMonth, birthYearBE, ageY, p, lifeGraph);
+  // เรียง domain ตาม score แล้วแสดงเฉพาะ top 2 สำหรับ free reader
+  var sortedDomains = domainMatrix.domains.slice().sort(function(a, b){ return b.score - a.score; });
+  var top2Keys = sortedDomains.slice(0, 2).map(function(d){ return d.key; });
+  var domainRadarSvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.domainRadar === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.domainRadar({
+        domains: domainMatrix.domains.map(function(d){
+          return { label: d.label, score: d.score, locked: !premiumUnlocked && top2Keys.indexOf(d.key) < 0 };
+        }),
+        unlocked: premiumUnlocked
+      }) + '</div>'
+    : '';
   var domainIntro = premiumUnlocked
     ? domainMatrix.intro
     : 'ด้านที่เด่นที่สุด 2 อันดับแรกแสดงให้ดูฟรี — ปลดล็อกเพื่อดูครบทั้ง 6 ด้าน';
@@ -1005,11 +683,8 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     + '<div class="domain-title">✦ ' + escapeHTML(domainMatrix.title) + ' ✦</div>'
     + '<div class="domain-desc">' + escapeHTML(domainIntro) + '</div>'
     + '<div class="domain-element-tone">' + escapeHTML(domainMatrix.elementSummary) + '</div>'
-    + '<div class="domain-current-chip">🎯 วัยปัจุบัน: ' + escapeHTML(domainMatrix.currentAgeRange) + '</div>';
-  
-  // เรียง domain ตาม score แล้วแสดงเฉพาะ top 2 สำหรับ free reader
-  var sortedDomains = domainMatrix.domains.slice().sort(function(a, b){ return b.score - a.score; });
-  var top2Keys = sortedDomains.slice(0, 2).map(function(d){ return d.key; });
+    + '<div class="domain-current-chip">🎯 วัยปัจจุบัน: ' + escapeHTML(domainMatrix.currentAgeRange) + '</div>'
+    + domainRadarSvg;
   
   // === Top 2 domains: แสดงชัดเจน (นอก locked zone) ===
   domainHtml += '<div class="domain-grid">';
@@ -1044,9 +719,9 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
       'เปิดวิธีแก้ดวงเฉพาะตัวครบ 6 ด้าน'
     );
   }
-  domainHtml += '</div></div>';
+  domainHtml += '</div>';
   var lifeGraphSectionHtml = '<div class="life-graph-section">' + lifeGraphHtml + '</div>';
-  lifeGraphSectionHtml += '<div class="cross-section-link" onclick="document.querySelector(\'.collapsible-toggle[data-section=\\\'domain\\\'\\]\')?.click(); window.scrollTo({top: document.querySelector(\'.collapsible-toggle[data-section=\\\'domain\\\'\\]\')?.offsetTop - 60, behavior: "smooth"})">🎯 ดูวิธีแก้ดวง 6 ด้าน →</div>';
+  lifeGraphSectionHtml += '<div class="cross-section-link" onclick="var el=document.querySelector(\'.domain-matrix\');var col=el&&el.closest(\'.collapsible-section\');if(col){col.classList.remove(\'collapsed\');col.scrollIntoView({behavior:\'smooth\',block:\'start\'});}">🎯 ดูวิธีแก้ดวง 6 ด้าน →</div>';
 
   var monthlyLifeMap = buildMonthlyLifeMap(p, r, l, ds);
   var monthlyLifeMapHtml = buildMonthlyLifeMapHtml(monthlyLifeMap, premiumUnlocked);
@@ -1054,7 +729,12 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
   var windfallLuckHtml = buildWindfallLuckHtml(windfallLuckGuide, premiumUnlocked);
 
   var birthWeekday = (ds ? new Date(ds).getDay() : dayOfWeek);
-  var briefData = buildDailyBrief(p, dayOfWeek, { name: pe.c1n, hex: pe.c1 }, birthWeekday);
+  var todayWeekday = today.getDay();
+  // กำลังวันประจำตัว ใช้ birthWeekday; Easy Summary ใช้ todayWeekday × birthWeekday (ครบ 49 รูปแบบ)
+  var briefData = buildDailyBrief(p, birthWeekday, { name: pe.c1n + ' · ' + pe.c2n, hex: pe.c1 }, birthWeekday);
+  var todayBriefData = buildDailyBrief(p, todayWeekday, { name: pe.c1n + ' · ' + pe.c2n, hex: pe.c1 }, birthWeekday);
+  todayBriefData.birthElement = p.el;
+  var dailyCompatScore = Math.round(((sortedDomains[0] ? sortedDomains[0].score : 82) + (sortedDomains[1] ? sortedDomains[1].score : 78)) / 2);
   // กำลังวันประจำตัว — compact identity card
   var elementColors = { 'ไฟ': '#E8534A', 'น้ำ': '#5B9BD5', 'ลม': '#B8A8D8', 'ดิน': '#A0A060' };
   var ec = elementColors[briefData.element] || 'var(--g)';
@@ -1069,17 +749,28 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     + '<div class="wpc-title">✦ กำลังวันประจำตัว ✦</div>'
     // Energy line — prominent
     + '<div class="wpc-energy">⚡ ' + briefData.energy + '</div>'
-    // Color hint
+    // Color hint (single source of truth)
     + '<div class="wpc-color-hint">🎨 สีมงคล: <strong style="color:' + briefData.colorHex + '">' + briefData.colorName + '</strong></div>'
     // Three action items in a compact row
     + '<div class="wpc-actions">'
     + '<div class="wpc-action"><span class="wpc-action-icon">🎯</span><span class="wpc-action-label">โฟกัส</span><p>' + briefData.focus + '</p></div>'
     + '<div class="wpc-action"><span class="wpc-action-icon">⚠️</span><span class="wpc-action-label">ระวัง</span><p>' + briefData.warning + '</p></div>'
-    + '<div class="wpc-action"><span class="wpc-action-icon">🙏</span><span class="wpc-action-label">ปฏิบัติ</span><p>' + briefData.action + '</p></div>'
+    + '<div class="wpc-action"><span class="wpc-action-icon">✨</span><span class="wpc-action-label">ปฏิบัติ</span><p>' + briefData.action + '</p></div>'
     + '</div>'
   + '</div>';
 
   // 5. ประกอบร่างการแสดงผล (Info + Power Elements + Radar)
+  var natalAstrolabeSvg = (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.natalAstrolabe === 'function')
+    ? '<div class="sv-svg-wrap">' + window.StarviaSVG.natalAstrolabe({
+        planetSymbol: p.s,
+        planetColor: p.c,
+        element: p.el,
+        rasiIdx: ri,
+        lagnaIdx: li,
+        hasTime: Boolean(ts)
+      }) + '</div>'
+    : '';
+
   // Blueprint Header Card
   var blueprintCardHtml = '<div class="blueprint-card">'
     + '<div class="bp-kicker">✦ พิมพ์เขียวชีวิตไทย ✦</div>'
@@ -1090,6 +781,7 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     + '</div>'
     + '<div class="bp-age-meta"><span>เจ้าของดวง</span><strong>✦ ' + nm + ' ✦</strong><small>' + ageTxt + '</small></div>'
     + '</div>'
+    + natalAstrolabeSvg
     + '<div class="bp-axis-grid">'
     + '<div class="bp-axis-card"><span class="bp-axis-label">ตัวตนภายนอก</span><div class="bp-axis-symbol rasi-symbol">' + rasiIconHtml(ri, r.n, 52) + '</div><strong style="color:' + r.c + '">' + r.n + '</strong><small>' + (r.trait || 'โทนบุคลิกและแรงขับหลัก') + '</small><p class="bp-axis-desc">' + (r.apply || '') + '</p></div>'
     + '<div class="bp-axis-card"><span class="bp-axis-label">วิธีที่โลกมองเห็น</span><div class="bp-axis-symbol rasi-symbol">' + rasiIconHtml(li, l.n, 52) + '</div><strong style="color:' + l.c + '">' + l.n + '</strong><small>' + (l.trait || 'ภาพแรกที่คนอื่นสัมผัสได้') + '</small>' + (ts ? '<p class="bp-axis-desc">' + (l.apply || '') + '</p>' : '<p class="bp-axis-hint">⚠️ ใส่เวลาเกิดเพื่อดูลัคนาที่แม่นยำ</p>') + '</div>'
@@ -1097,8 +789,25 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     + '<div class="bp-summary">พิมพ์เขียวนี้สรุปแรงขับเดิมของคุณก่อนอ่านดวงรายเดือน — อายุเป็นเพียงบริบทเสริม ไม่ใช่ตัวตัดสินดวงทั้งหมด</div>'
     + '</div>';
 
+  var tabMedallionsHtml = '';
+  if (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.tabMedallion === 'function') {
+    var tabDefs = [
+      { key: 'overview', label: 'ตัวตน' },
+      { key: 'love', label: 'คู่สัมพันธ์' },
+      { key: 'career', label: 'การงาน' },
+      { key: 'finance', label: 'การเงิน' }
+    ];
+    tabMedallionsHtml = '<div class="sv-svg-wrap sv-medallion-strip" style="flex-direction:row;flex-wrap:wrap;gap:14px;justify-content:center;">'
+      + tabDefs.map(function(td){
+          return '<div class="sv-medallion-item" style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+            + window.StarviaSVG.tabMedallion(td.key, p.c)
+            + '<span style="font-size:11px;font-weight:600;color:var(--tx2,#cec5e4);">' + td.label + '</span>'
+            + '</div>';
+        }).join('')
+      + '</div>';
+  }
 
-  var detailTabsShellHtml = '<div class="detail-tabs-card"><div id="ts0" class="stacked-detail"></div>'
+  var detailTabsShellHtml = '<div class="detail-tabs-card">' + tabMedallionsHtml + '<div id="ts0" class="stacked-detail"></div>'
     + '</div>';
 
   var badgesHtml = '';
@@ -1115,29 +824,27 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
     }
   }
 
+  var pillar1Html = cosmicBriefHtml + powerCardHtml + buildYearlyEnhancementHtml(dayOfWeek, pe) + buildPlanetaryStrengthHtml(birthMonth, dayOfWeek);
+  var pillar2Html = domainHtml;
+  var pillar3Html = buildRahuKetuHtml(dayOfWeek, p) + buildYearlyTransitHtml(dayOfWeek);
+  var pillar4Html = monthlyLifeMapHtml;
+  var pillar5Html = windfallLuckHtml + '<div id="lottery-results-section" class="lottery-results-embedded" style="margin-top:16px;"></div>';
+  var pillar6Html = lifeGraphSectionHtml + buildLifePeriodsHtml(dayOfWeek, ageY);
+  var pillar7Html = detailTabsShellHtml + buildCoupleCompatibilityHtml(p.el);
+
   wrap.innerHTML = blueprintCardHtml
-    + buildEasySummary(briefData, sortedDomains.slice(0, 2))
+    + buildEasySummary(todayBriefData, sortedDomains.slice(0, 2), dailyCompatScore)
     + '<div class="streak-progress-anchor"></div>'
     + '<div class="streak-discount-anchor"></div>'
     + badgesHtml
-    // ── LAYER 1: Identity + Quick Win (เปิดไว้ให้เห็นเลย) ──
-    + wrapCollapsible("✦ กำลังวันประจำตัว ✦", "วันเกิด · เทวดา · ธาตุ · สีมงคล", cosmicBriefHtml)
-    + wrapCollapsible("✨ เสริมดวงของคุณ", "สีมงคล · เลขมงคล · ของมงคล · ทิศมงคล", powerCardHtml + buildYearlyEnhancementHtml(dayOfWeek))
-    // ── LAYER 2: Core Reading — 6 ด้านชีวิต (หัวใจของรายงาน) ──
-    + wrapCollapsible("✦ คัมภีร์แก้ดวง 6 ด้าน ✦", "โชค · การเงิน · สุขภาพ · ความรัก · การงาน · บริวาร · วิเคราะห์เฉพาะบุคคล", domainHtml, true)
-    // ── LAYER 3: Yearly Forecast — จังหวะดาวทั้งปี ──
-    + wrapCollapsible("🌑 แนวโน้มชีวิตปีนี้ — ราหูเกตุ + จังหวะดาว", "ราหูย้าย · เกตุ · 5 ด้าน · วิธีรับมือ", buildRahuKetuHtml(dayOfWeek) + buildYearlyTransitHtml(dayOfWeek), true)
-    // ── LAYER 4: Curiosity — ลาภลอย + หมอทัก ──
-    + wrapCollapsible("✦ สูตรเปิดดวงลาภลอย ✦", "เลขเด็ด · หวย · ทิศ · คาถา สายมู", windfallLuckHtml, true)
-    + '<div id="lottery-results-section" style="margin-bottom:14px;"></div>'
-    + wrapCollapsible("🔮 หมอทักประจำเดือน", "5 ด้านชีวิต · สัญญาณเตือน · วิธีแก้", monthlyLifeMapHtml, true)
-    // ── LAYER 5: Deep Dive — กราฟชีวิต ──
-    + wrapCollapsible("📊 พิมพ์เขียวชีวิต — กราฟ + ช่วงชีวิต", "กราฟชีวิต · 7 ช่วงชีวิต · จุดเด่น · จุดอ่อน", lifeGraphSectionHtml + buildLifePeriodsHtml(dayOfWeek, ageY), true)
-    // ── LAYER 6: Bonus Tools ──
-    + wrapCollapsible("💘 ตารางความเข้ากันได้ของธาตุ", "4×4 matrix · ดูว่าธาตุไหนเข้ากัน", buildCoupleCompatibilityHtml(p.el), true)
-    + wrapCollapsible("🪐 กำลังวันประจำเดือนเกิด", "จุดแข็ง · จุดอ่อน · ดาวกำกับ · คำแนะนำ", buildPlanetaryStrengthHtml(birthMonth), true)
-    // ── LAYER 7: Detail / CTA ──
-    + wrapCollapsible("📋 ตัวตน · ความสัมพันธ์ · การงาน · เงิน", "ดูจุดอ่อนที่ซ่อนอยู่ + วิธีแก้", detailTabsShellHtml, true);
+    // ── 7 Consolidated Pillars ──
+    + wrapCollapsible("✦ รหัสกำเนิด & เสริมดวง ✦", "กำลังวัน · สี/เลข/ทิศมงคล · พลังเดือนเกิด", pillar1Html)
+    + wrapCollapsible("✦ คัมภีร์แก้ดวง 6 ด้าน ✦", "โชค · การเงิน · สุขภาพ · ความรัก · การงาน · บริวาร · ภารกิจ 7 วัน", pillar2Html, true)
+    + wrapCollapsible("🌑 แนวโน้มปีนี้ — ราหูเกตุ + จังหวะดาว", "ราหูย้าย · เกตุ · จังหวะดาว 5 ด้าน · แผนปีนี้", pillar3Html, true)
+    + wrapCollapsible("🔮 ปฏิทินหมอทักเดือนนี้", "ปฏิทิน 30 วัน · จังหวะ 4 สัปดาห์ · วันดี-วันระวัง", pillar4Html, true)
+    + wrapCollapsible("🎰 ลาภลอย & ผลสลากกินแบ่ง", "เลขนำโชค · ทิศเปิดโชค · ผลสลากล่าสุด", pillar5Html, true)
+    + wrapCollapsible("📊 กราฟชีวิต & ทักษา 12 ปี", "กราฟชีวิตเฉพาะตัว · วงจร 12 ปี · จุดเปลี่ยนอายุ", pillar6Html, true)
+    + wrapCollapsible("📋 คัมภีร์ฉบับเต็ม 4 หมวด", "ตัวตน · ความสัมพันธ์ · การงาน · เงิน · ธาตุคู่สมพงษ์", pillar7Html, true);
 
   // ✨ Focus management: move keyboard focus to the report after it renders
   // (helps screen reader and keyboard users know the new content is ready)
@@ -1202,8 +909,11 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
       cards.forEach(function(el){ window._revealObserver.observe(el); });
     }
   })();
-  // Load lottery results after report renders
-  if (typeof loadLotteryResults === 'function') setTimeout(loadLotteryResults, 400);
+  // Load lottery results once after report renders (deduplicated timer)
+  if (typeof loadLotteryResults === 'function') {
+    if (window._starviaLotteryTimer) clearTimeout(window._starviaLotteryTimer);
+    window._starviaLotteryTimer = setTimeout(loadLotteryResults, 400);
+  }
   
   // Insert closing block at report end (top-level) so buttons stay visible
   // in card-menu mode too (same pattern as renderer-couple.js)
@@ -1221,16 +931,17 @@ function renderInd(nm,gd,ds,ts,p,r,l,ri,li,u, birthDay, birthMonth, birthYearBE)
   }
 
   // Card Menu จิ้มการ์ดดูทีละหน้า (12 ต.ค.69)
-  if (typeof CardMenu !== 'undefined' && CardMenu.build) CardMenu.build('r0');
+  var cmApi = (typeof CardMenu !== 'undefined') ? CardMenu : ((typeof window !== 'undefined' && window.CardMenu) ? window.CardMenu : null);
+  if (cmApi && cmApi.build) cmApi.build('r0');
 }
 
 // ===== NEW CONTENT RENDERERS (Phase 2) =====
 
 function buildYearlyTransitHtml(dayOfWeek) {
   if (typeof YEARLY_TRANSIT === 'undefined') return '<p style="color:var(--tx2)">ข้อมูลอยู่ระหว่างโหลด</p>';
-  var DAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  var DAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
   var dayName = DAY_NAMES[dayOfWeek] || 'อาทิตย์';
-  var yt = YEARLY_TRANSIT[dayName];
+  var yt = YEARLY_TRANSIT[dayName] || (dayOfWeek === 4 ? YEARLY_TRANSIT['พฤหัส'] : null);
   if (!yt) return '';
   var domains = [
     {key:'career',icon:'💼',label:'การงาน'},
@@ -1243,6 +954,7 @@ function buildYearlyTransitHtml(dayOfWeek) {
   var html = '<div class="yt-card">';
   html += '<div class="yt-title">✦ แนวโน้มชีวิตปีนี้ — คนเกิดวัน' + dayName + ' ✦</div>';
   if (yt.highlight) html += '<div class="yt-highlight">' + escapeHTML(yt.highlight) + '</div>';
+  if (yt.star) html += '<div class="yt-star" style="margin:8px 0 12px;padding:8px 12px;border-radius:10px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.28);font-size:13px;">🪐 <strong>ดาวจรสำคัญปีนี้:</strong> ' + escapeHTML(yt.star) + '</div>';
   domains.forEach(function(d) {
     var item = yt[d.key];
     if (!item) return;
@@ -1253,17 +965,51 @@ function buildYearlyTransitHtml(dayOfWeek) {
     if (item.action) html += '<div class="yt-action"><strong>สิ่งที่ควรทำ:</strong> ' + escapeHTML(item.action) + '</div>';
     html += '</div>';
   });
+  if (yt.todo && yt.todo.length) {
+    html += '<div class="yt-todo" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.2);">'
+      + '<div class="yt-todo-title" style="font-weight:700;color:var(--g,#d4af37);margin-bottom:6px;">✦ สิ่งที่ควรลงมือทำปีนี้ ✦</div>'
+      + '<ul class="yt-todo-list" style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;">'
+      + yt.todo.map(function(t){ return '<li>' + escapeHTML(t) + '</li>'; }).join('')
+      + '</ul></div>';
+  }
   if (yt.advice) html += '<div class="yt-advice">✨ ' + escapeHTML(yt.advice) + '</div>';
   html += '</div>';
   return html;
 }
 
-function buildRahuKetuHtml(dayOfWeek) {
+function buildRahuKetuHtml(dayOfWeek, p) {
   if (typeof RAHU_KETU === 'undefined') return '';
   var DAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
   var dayName = DAY_NAMES[dayOfWeek] || 'อาทิตย์';
   var rk = RAHU_KETU;
   var html = '<div class="rk-card">';
+
+  // Rahu Eclipse SVG
+  if (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.rahuEclipse === 'function') {
+    var KETU_OPPOSITE = {
+      'กุมภ์':'สิงห์','สิงห์':'กุมภ์','เมษ':'ตุลย์','ตุลย์':'เมษ',
+      'พฤษภ':'พิจิก','พิจิก':'พฤษภ','เมถุน':'ธนู','ธนู':'เมถุน',
+      'กรกฎ':'มกร','มกร':'กรกฎ','กันย์':'มีน','มีน':'กันย์'
+    };
+    var ytDayNames = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+    var ytDay = ytDayNames[dayOfWeek] || 'อาทิตย์';
+    var ytRow = (typeof YEARLY_TRANSIT !== 'undefined') ? (YEARLY_TRANSIT[ytDay] || YEARLY_TRANSIT[dayName]) : null;
+    var mapDir = function(tr){ return tr === 'ขึ้น' ? 'up' : (tr === 'ลง' ? 'down' : 'flat'); };
+    var trends = ytRow ? [
+      { label: 'งาน', dir: mapDir(ytRow.career && ytRow.career.trend) },
+      { label: 'เงิน', dir: mapDir(ytRow.money && ytRow.money.trend) },
+      { label: 'รัก', dir: mapDir(ytRow.love && ytRow.love.trend) },
+      { label: 'สุขภาพ', dir: mapDir(ytRow.health && ytRow.health.trend) },
+      { label: 'โชค', dir: mapDir(ytRow.luck && ytRow.luck.trend) }
+    ] : undefined;
+    var rahuSign = (rk.currentTransit && rk.currentTransit.sign) || 'กุมภ์';
+    html += '<div class="sv-svg-wrap">' + window.StarviaSVG.rahuEclipse({
+      rahuSign: rahuSign,
+      ketuSign: KETU_OPPOSITE[rahuSign] || 'สิงห์',
+      planetSymbol: (p && p.s) ? p.s : '☉',
+      trends: trends
+    }) + '</div>';
+  }
 
   // Intro
   if (rk.intro) html += '<div class="rk-intro">' + escapeHTML(rk.intro) + '</div>';
@@ -1338,12 +1084,15 @@ function buildRahuKetuHtml(dayOfWeek) {
   return html;
 }
 
-function buildYearlyEnhancementHtml(dayOfWeek) {
+function buildYearlyEnhancementHtml(dayOfWeek, canonicalPe) {
   if (typeof YEARLY_ENHANCEMENT === 'undefined') return '';
   var DAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
   var dayName = DAY_NAMES[dayOfWeek] || 'อาทิตย์';
   var ye = YEARLY_ENHANCEMENT[dayName];
   if (!ye) return '';
+  var itemsText = canonicalPe
+    ? ('สี' + canonicalPe.c1n + ' สี' + canonicalPe.c2n + ' · เลข ' + canonicalPe.num + (ye.items ? ' · ' + ye.items.replace(/^สี[^,]+,\s*/, '') : ''))
+    : ye.items;
 
   var html = '<div class="ye-card">';
 
@@ -1367,12 +1116,12 @@ function buildYearlyEnhancementHtml(dayOfWeek) {
     + '</div>';
 
   // === ส่วนที่ 3: รายละเอียด ===
-  if (ye.items) {
+  if (itemsText) {
     html += '<div class="ye-detail-card ye-detail-items">'
       + '<div class="ye-detail-icon">🎁</div>'
       + '<div class="ye-detail-content">'
       + '<div class="ye-detail-label">ของเสริมมงคล</div>'
-      + '<div class="ye-detail-text">' + escapeHTML(ye.items) + '</div>'
+      + '<div class="ye-detail-text">' + escapeHTML(itemsText) + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -1426,7 +1175,7 @@ function buildYearlyEnhancementHtml(dayOfWeek) {
   return html;
 }
 
-function buildPlanetaryStrengthHtml(birthMonth) {
+function buildPlanetaryStrengthHtml(birthMonth, dayOfWeek) {
   if (typeof PLANETARY_STRENGTH === 'undefined') return '';
   var MONTH_NAMES = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   if (!birthMonth || birthMonth < 1 || birthMonth > 12) return '';
@@ -1451,6 +1200,15 @@ function buildPlanetaryStrengthHtml(birthMonth) {
     + '<div class="ps-title">✦ กำลังวันประจำเดือนเกิด ✦</div>'
     + '<div class="ps-subtitle">' + escapeHTML(monthName) + ' · ' + escapeHTML(ps.dateRange || '') + ' · ราศี' + escapeHTML(ps.zodiac || '') + '</div>'
     + '</div>';
+
+  if (typeof window !== 'undefined' && window.StarviaSVG && typeof window.StarviaSVG.thaksaWheel === 'function') {
+    html += '<div class="sv-svg-wrap">' + window.StarviaSVG.thaksaWheel({
+      birthDayIdx: typeof dayOfWeek === 'number' ? dayOfWeek : 0,
+      power: ps.power || 17,
+      strengthPlanet: ps.strength || 'ศรี',
+      weaknessPlanet: ps.weakness || 'กาลกิณี'
+    }) + '</div>';
+  }
 
   // === ส่วนที่ 2: คำอธิบายความหมาย ===
   html += '<div class="ps-etymology">'

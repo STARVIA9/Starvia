@@ -10,6 +10,7 @@ function loadHub(dom, extra = {}) {
     window: dom.window,
     document: dom.window.document,
     localStorage: dom.window.localStorage,
+    atob: dom.window.atob.bind(dom.window),
     setTimeout: () => {},
     ...extra,
   };
@@ -165,5 +166,69 @@ describe('member hub', () => {
     const prog = hub.checkinProgress();
     expect(prog.days).toBe(20);
     expect(prog.rewarded).toBe(true);
+  });
+
+  it('caps album counter at 12/12 even with duplicates and gold card', () => {
+    const hub = loadHub(dom);
+    dom.window.localStorage.setItem('starvia_premium', 'true');
+    const album = hub.GODS.map((g, i) => ({ ym: `2025-${String(i + 1).padStart(2, '0')}`, god: g.z, gicon: g.e, rarity: 'common' }));
+    // Add duplicate god + gold card
+    album.push({ ym: '2026-01', god: hub.GODS[0].z, gicon: hub.GODS[0].e, rarity: 'rare' });
+    album.push({ ym: '2026-01', god: 'ไพ่ทอง', gicon: '👑', rarity: 'gold' });
+    dom.window.localStorage.setItem('starvia_pack_album', JSON.stringify(album));
+    hub.claimPack();
+    hub.render();
+    const html = dom.window.document.getElementById('member-hub').innerHTML;
+    expect(html).toContain('12/12');
+    expect(html).not.toContain('13/12');
+    expect(html).not.toContain('14/12');
+  });
+
+  it('reads both starvia_premium_token and starviaPremiumToken for remaining days', () => {
+    const makeJwt = (expSec) => {
+      const hdr = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+      const pay = Buffer.from(JSON.stringify({ exp: expSec })).toString('base64url');
+      return `${hdr}.${pay}.sig`;
+    };
+    const futureExp = Math.floor(Date.now() / 1000) + 12 * 86400;
+    dom.window.localStorage.setItem('starvia_premium', 'true');
+    dom.window.localStorage.setItem('starvia_premium_token', makeJwt(futureExp));
+    const hub = loadHub(dom);
+    hub.render();
+    let statusText = dom.window.document.querySelector('.member-status').textContent;
+    expect(statusText).toMatch(/เหลืออีก (12|13) วัน/);
+
+    dom.window.localStorage.removeItem('starvia_premium_token');
+    dom.window.localStorage.setItem('starviaPremiumToken', makeJwt(futureExp));
+    hub.render();
+    statusText = dom.window.document.querySelector('.member-status').textContent;
+    expect(statusText).toMatch(/เหลืออีก (12|13) วัน/);
+  });
+
+  it('contains zero Buddhist chants or lotus icons and labels monthly boost role', () => {
+    const src = fs.readFileSync(path.resolve('js/member-hub.js'), 'utf8');
+    expect(src).not.toMatch(/นะโมพุทธายะ|อิติปิโส|พุทโธ|คาถา|lotus\.png|'lotus'/);
+    const hub = loadHub(dom);
+    dom.window.localStorage.setItem('starvia_premium', 'true');
+    hub.claimPack();
+    hub.render();
+    const html = dom.window.document.getElementById('member-hub').innerHTML;
+    expect(html).toContain('พลังหนุนเสริมประจำเดือน');
+    expect(html).not.toContain('lotus.png');
+    expect(html).toContain('assets/icons/sun.png');
+  });
+
+  it('renders StarviaSVG memberCrest and lunarDial when available', () => {
+    dom.window.StarviaSVG = {
+      memberCrest: ({ element, rarity }) => `<svg data-test="crest" data-el="${element}" data-rar="${rarity}"></svg>`,
+      lunarDial: ({ active, daysToNext }) => `<svg data-test="lunar" data-active="${active}" data-days="${daysToNext}"></svg>`,
+    };
+    const hub = loadHub(dom);
+    dom.window.localStorage.setItem('starvia_premium', 'true');
+    hub.claimPack();
+    hub.render();
+    const hubEl = dom.window.document.getElementById('member-hub');
+    expect(hubEl.querySelector('svg[data-test="crest"]')).toBeTruthy();
+    expect(hubEl.querySelector('svg[data-test="lunar"]')).toBeTruthy();
   });
 });

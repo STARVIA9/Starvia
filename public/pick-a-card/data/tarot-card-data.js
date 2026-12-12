@@ -17,7 +17,7 @@ const CARD_DATA = [
   { slug: "the_emperor", name: "The Emperor", emoji: "🏛️", sub: "ผู้สร้างโครงสร้าง", pos: 78, topic: "career",
     reading: "โครงสร้างและความมั่นคงคือสิ่งที่คุณกำลังสร้าง วันนี้เหมาะกับการวางระบบ จัดระเบียบ หรือตัดสินใจเรื่องใหญ่ ความเป็นผู้นำของคุณจะนำพาทุกคนไปสู่ทิศทางที่ถูกต้อง",
     num: "IV", color: "แดงเข้ม", do: "วางโครงสร้างระยะยาว", dont: "ปกครองด้วยอารมณ์" },
-  { slug: "the_hierophant", name: "The Hierophant", emoji: "📿", sub: "ผู้ให้คำสอน", pos: 70, topic: "career",
+  { slug: "the_hierophant", name: "The Hierophant", emoji: "📜", sub: "ผู้ให้คำสอน", pos: 70, topic: "career",
     reading: "เรียนรู้จากผู้มีประสบการณ์ หรือแบ่งปันความรู้ให้ผู้อื่น วันนี้เป็นวันที่จะได้รับคำแนะนำจากครูบาอาจารย์ หรือได้โอกาสสอนสิ่งที่คุณรู้ให้คนอื่น",
     num: "V", color: "ขาว", do: "เรียนรู้สิ่งใหม่จากผู้เชี่ยวชาญ", dont: "ดื้อดึงไม่ฟังใคร" },
   { slug: "the_lovers", name: "The Lovers", emoji: "💕", sub: "ความรักและการเลือก", pos: 85, topic: "love",
