@@ -12,7 +12,7 @@ const RESULTS_FILE = path.resolve(process.cwd(), 'data', 'lottery-results.json')
 const SEED_FILE = path.resolve(__dirname, '..', 'data', 'lottery-results.json');
 
 // Hardcoded seed — survives even if data/ is missing from container
-const HARDCODED_SEED = {"available":true,"date":"2026-06-01","displayDate":{"date":"01","month":"06","year":"2026"},"period":[],"firstPrize":"173770","last3f":["848","415"],"last3b":["410","938"],"last2":["95"],"near1":["173769","173771"],"updatedAt":"2026-06-02T08:30:00.000Z","source":"thairath.co.th"};
+const HARDCODED_SEED = {"available":true,"date":"2026-12-01","displayDate":{"date":"01","month":"12","year":"2026"},"period":[],"firstPrize":"272375","last3f":["866","276"],"last3b":["792","417"],"last2":["83"],"near1":["272374","272376"],"updatedAt":"2026-12-01T09:16:11.382Z","source":"sanook.com"};
 
 function ensureDataDir() {
   const dir = path.dirname(RESULTS_FILE);

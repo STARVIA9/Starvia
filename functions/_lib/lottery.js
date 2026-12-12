@@ -4,20 +4,20 @@
 // Fallback: HARDCODED_SEED (last known result)
 
 const RESULTS_KEY = 'lottery:results';
-const RESULTS_TTL_SECONDS = 60 * 60 * 24; // 24h cache
+const RESULTS_TTL_SECONDS = 60 * 60 * 24 * 20; // 20-day cache so KV survives between bi-monthly draws
 
-// Last known result (fallback when KV is empty) — updated 2026-07-16
+// Last known result (fallback when KV is empty) — updated 2026-12-01
 const HARDCODED_SEED = {
   available: true,
-  date: '2026-07-16',
-  displayDate: { date: '16', month: '07', year: '2026' },
+  date: '2026-12-01',
+  displayDate: { date: '01', month: '12', year: '2026' },
   period: [],
-  firstPrize: '639214',
-  last3f: ['683', '709'],
-  last3b: ['746', '427'],
-  last2: ['71'],
-  near1: ['639213', '639215'],
-  updatedAt: '2026-07-16T12:44:35.780Z',
+  firstPrize: '272375',
+  last3f: ['866', '276'],
+  last3b: ['792', '417'],
+  last2: ['83'],
+  near1: ['272374', '272376'],
+  updatedAt: '2026-12-01T09:16:11.382Z',
   source: 'sanook.com',
 };
 
