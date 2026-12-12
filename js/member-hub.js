@@ -229,9 +229,18 @@ var MemberHub = (function() {
     return out;
   }
   function sampleHtml(){
+    var tiers = [
+      { cls: 'tier-legend', txt: '👑 ตำนาน 5%' },
+      { cls: 'tier-rare', txt: '💎 แรร์ 25%' },
+      { cls: 'tier-spec', txt: '✦ พิเศษ' }
+    ];
     return '<div class="pack-sample"><div class="pack-sample-t">ตัวอย่างไพ่ที่รอคุณ</div><div class="pack-sample-row">'
-      + sampleGods().map(function (g) {
-        return '<div class="pack-sample-cell"><img src="assets/pack-cards/' + g.img + '.jpg" alt="เทพ' + g.z + '" loading="lazy"><small>' + g.z + ' · ' + g.g + '</small></div>';
+      + sampleGods().map(function (g, idx) {
+        var t = tiers[idx % tiers.length];
+        return '<div class="pack-sample-cell"><div class="pack-sample-frame">'
+          + '<span class="pack-sample-tier ' + t.cls + '">' + t.txt + '</span>'
+          + '<img src="assets/pack-cards/' + g.img + '.jpg" alt="เทพ' + g.z + '" loading="lazy">'
+          + '</div><small>' + g.z + ' · ' + g.g + '</small></div>';
       }).join('') + '</div></div>';
   }
 
@@ -414,23 +423,25 @@ var MemberHub = (function() {
     var claim = getClaim(ym);
     html += '<div class="pack-card">';
     if (!member) {
-      var previewGod = sampleGods()[0] || GODS[0];
-      var teaserCrest = (svgLib && svgLib.memberCrest)
-        ? '<div class="sv-svg-wrap sv-member-crest">' + svgLib.memberCrest({ element: previewGod.el, rarity: 'rare' }) + '</div>'
-        : '';
-      html += teaserCrest
-        + '<div class="pack-lock">🔒 ซองไพ่ประจำเดือนรอเจ้าของอยู่<br><small>สมาชิกเท่านั้นที่เปิดซองไพ่ 12 ราศีได้</small></div>'
+      html += '<div class="pack-vip-head">'
+        + '<span class="pack-vip-badge">👑 สิทธิพิเศษสมาชิก · เปิดซองทุกวันที่ 1</span>'
+        + '<div class="pack-lock">ใบไหนจะเป็นไพ่เทพประจำเดือนของคุณ?<br><small>สมาชิกเท่านั้นที่เปิดซองไพ่ 12 ราศี ลุ้นเลขลับและคำทำนาย 5 ด้านได้ทุกเดือน</small></div>'
+        + '</div>'
         + sampleHtml()
-        + '<button class="rbtn rbtn-clear" data-action="open-payment">✦ เป็นสมาชิก 199/เดือน</button>';
+        + '<ul class="pack-perks">'
+        + '<li><span>🎴</span><b>ไพ่เทพ 12 ราศีทุกเดือน</b> · เจาะดวง 5 ด้าน + ลุ้นเลขลับ &amp; วันจังหวะทอง</li>'
+        + '<li><span>🔮</span><b>ปลดล็อกดวงเต็มทุกโหมด</b> · ตัวเอง 7 เสา · ดวงคู่ 5 ข้อ · ฤกษ์ 24 ชม. · ทาโรต์ 3 ใบ</li>'
+        + '<li><span>🌕</span><b>คืนจันทร์เพ็ญ + ไพ่ทอง</b> · คำทำนายลับรายเดือน &amp; เช็กอินครบ 20 วันรับไพ่ทอง</li>'
+        + '</ul>'
+        + '<button class="rbtn rbtn-clear pack-buy-btn" data-action="open-payment">✦ เปิดซอง + ปลดล็อกทุกโหมด · 199฿/เดือน</button>'
+        + '<div class="pack-buy-note">ไม่ต้องผูกบัตร · รับรหัส PIN เข้าใช้งานได้ทันทีทุกเครื่อง</div>';
     } else if (!claim) {
-      var sealedGod = sampleGods()[0] || GODS[0];
-      var sealedCrest = (svgLib && svgLib.memberCrest)
-        ? '<div class="sv-svg-wrap sv-member-crest">' + svgLib.memberCrest({ element: sealedGod.el, rarity: 'legendary' }) + '</div>'
-        : '';
-      html += sealedCrest
-        + '<div class="pack-sealed">✉️ ซองไพ่ประจำเดือนยังไม่เปิด<br><small>กดเลย ไพ่ระดับไหนรอคุณอยู่ในซองเดือนนี้…</small></div>'
+      html += '<div class="pack-vip-head">'
+        + '<span class="pack-vip-badge">✨ ซองไพ่ประจำเดือนของคุณพร้อมเปิดแล้ว</span>'
+        + '<div class="pack-sealed">✉️ กดเปิดซองเพื่อสุ่มรับไพ่เทพเดือนนี้<br><small>ลุ้นไพ่ระดับตำนาน 5% หรือระดับแรร์ 25% พร้อมคำทำนาย 5 ด้าน</small></div>'
+        + '</div>'
         + sampleHtml()
-        + '<button class="rbtn rbtn-clear" data-action="pack-open">✉️ เปิดซองดวงเดือนนี้</button>';
+        + '<button class="rbtn rbtn-clear pack-buy-btn" data-action="pack-open">✉️ เปิดซองดวงเดือนนี้</button>';
     } else {
       var godFx = (function(){ for (var gi = 0; gi < GODS.length; gi++) if (GODS[gi].z === claim.god) return GODS[gi].fx || []; return []; })();
       var godStory = (function(){ for (var gj = 0; gj < GODS.length; gj++) if (GODS[gj].z === claim.god) return GODS[gj].story || ''; return ''; })();

@@ -89,7 +89,9 @@
     </a>
     <div class="sv3-top-actions">
       <a class="sv3-pill sv3-pill-gold" href="#fc0">🔮 ดูดวงฟรี</a>
-      <button type="button" class="sv3-pill" onclick="openTarot()">🎴 หยิบไพ่</button>
+      <button type="button" class="sv3-pill" onclick="openTarot()">🎴 ถามไพ่ฟรี</button>
+      <a class="sv3-pill sv3-pill-accent sv3-pill-desktop-only" href="/pick-a-card/">🃏 ไพ่ 78 ใบ 19฿</a>
+      <a class="sv3-pill sv3-pill-desktop-only" href="/quiz">🧭 ทดสอบธาตุ</a>
       <button type="button" class="sv3-pill sv3-mode-pill" data-font-mode="normal" onclick="starviaChoose('normal')" aria-label="โหมดปกติ">👩 ปกติ</button>
       <button type="button" class="sv3-pill sv3-mode-pill" data-font-mode="senior" onclick="starviaChoose('senior')" aria-label="โหมดตัวใหญ่">👴 ตัวใหญ่</button>
     </div>
@@ -104,8 +106,12 @@
     <div class="hero-actions" aria-label="ทางลัดเริ่มใช้งาน">
       <a class="hero-primary" href="#fc0">เริ่มดูดวงฟรี</a>
       <button class="tarot-trigger" onclick="openTarot()" aria-label="เปิดไพ่ทำนาย">
-        <span class="tarot-trigger-emoji" aria-hidden="true">🎴</span> หยิบไพ่ทำนาย
+        <span class="tarot-trigger-emoji" aria-hidden="true">🎴</span> ถามไพ่ฟรี
       </button>
+    </div>
+    <div class="hero-sublinks" aria-label="บริการยอดนิยมเพิ่มเติม">
+      <a class="hero-sublink hero-sublink--gold" href="/pick-a-card/">🃏 หยิบไพ่ 78 ใบ · 19฿</a>
+      <a class="hero-sublink" href="/quiz">🧭 แบบทดสอบธาตุฟรี</a>
     </div>
   </header>
 
@@ -126,7 +132,7 @@
     <div class="promo-pack-body">
       <div class="section-pill">🎁 ทุกวันที่ 1 มีซองดวงรอคุณ</div>
       <h2 class="section-title">เปิดซอง ลุ้นระดับตำนาน สะสมเทพ 12 ราศี</h2>
-      <p class="section-desc">สมาชิกเปิดซองดวงได้ทุกเดือน — ลุ้นเลขลับเฉพาะคน คาถา และฤกษ์ทอง คืนจันทร์เต็มดวงมีคำทำนายพิเศษ เช็กอินครบ 20 วันรับไพ่ทอง</p>
+      <p class="section-desc">สมาชิกเปิดซองดวงได้ทุกเดือน — ลุ้นเลขลับเฉพาะคน คำตั้งพลัง และฤกษ์ทอง คืนจันทร์เต็มดวงมีคำทำนายพิเศษ เช็กอินครบ 20 วันรับไพ่ทอง</p>
       <div class="hero-actions">
         <a class="hero-primary" href="#member-hub">🎁 ดูโซนสมาชิก</a>
         <button class="hero-secondary" data-action="open-payment">เป็นสมาชิก 199/เดือน</button>
@@ -143,6 +149,49 @@
       <p class="section-desc">กรอกแค่วันเกิดตัวเองช่องเดียว — ดูว่าคนแบบไหนมีแนวโน้มเข้ามา จะเจอกันที่ไหน ช่วงไหนควรเปิดใจ</p>
       <div class="hero-actions">
         <button class="hero-primary" onclick="document.getElementById('mn1').click()">💘 ดูดวงความรักคนโสด</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🃏 Promo: หยิบไพ่ 78 ใบ ประจำวัน 19 บาท -->
+  <section class="promo-pack reveal" id="promo-pick" aria-label="หยิบไพ่ 78 ใบ ประจำวัน 19 บาท">
+    <img class="promo-pack-img promo-card-art" src="/pick-a-card/cards/the_star.png" alt="ไพ่ทาโรต์สำรับเต็ม 78 ใบ STARVIA" loading="lazy">
+    <div class="promo-pack-body">
+      <div class="section-pill">🃏 สำรับเต็ม 78 ใบ · 19฿</div>
+      <h2 class="section-title">หยิบไพ่ประจำวัน ลุ้นคำทำนายครบ 78 ใบ</h2>
+      <p class="section-desc">เลือกไพ่ด้วยสัญชาตญาณวันละ 1 ใบ พร้อมเลขมงคล สีนำโชค สิ่งที่ควรทำ-ควรเลี่ยง และเก็บประวัติย้อนหลัง 10 ใบ</p>
+      <div class="hero-actions">
+        <a class="hero-primary" href="/pick-a-card/">🃏 ไปหน้าหยิบไพ่ 19฿ →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🧭 Promo: แบบทดสอบธาตุประจำตัว -->
+  <section class="promo-pack reveal" id="promo-quiz" aria-label="แบบทดสอบธาตุประจำตัว">
+    <div class="promo-pack-img promo-quiz-art" aria-hidden="true">
+      <svg viewBox="0 0 140 140" width="120" height="120" role="presentation">
+        <defs>
+          <radialGradient id="pq-bg" cx="50%" cy="50%" r="58%">
+            <stop offset="0%" stop-color="#2a1d59"/>
+            <stop offset="100%" stop-color="#0d1226"/>
+          </radialGradient>
+        </defs>
+        <circle cx="70" cy="70" r="62" fill="url(#pq-bg)" stroke="#d4af37" stroke-width="2"/>
+        <polygon points="70,18 118,70 70,122 22,70" fill="rgba(212,175,55,0.16)" stroke="#f6dc88" stroke-width="2"/>
+        <polygon points="70,32 104,70 70,108 36,70" fill="none" stroke="#34d399" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <circle cx="70" cy="18" r="7" fill="#fb923c" stroke="#fff0b8" stroke-width="1.5"/>
+        <circle cx="118" cy="70" r="7" fill="#8b5cf6" stroke="#fff0b8" stroke-width="1.5"/>
+        <circle cx="70" cy="122" r="7" fill="#38bdf8" stroke="#fff0b8" stroke-width="1.5"/>
+        <circle cx="22" cy="70" r="7" fill="#34d399" stroke="#fff0b8" stroke-width="1.5"/>
+        <text x="70" y="75" text-anchor="middle" font-size="18" fill="#fff0b8" font-weight="700">✦</text>
+      </svg>
+    </div>
+    <div class="promo-pack-body">
+      <div class="section-pill">🧭 เล่นฟรี 10 คำถาม · 1 นาที</div>
+      <h2 class="section-title">ธาตุวันเกิด vs ธาตุนิสัยจริง ตรงกันไหม?</h2>
+      <p class="section-desc">ค้นหาธาตุแท้ในตัวคุณ (ไฟ · ดิน · ลม · น้ำ) พร้อมเรดาร์ 4 ธาตุ จุดแข็ง และราศีที่เคมีเข้ากัน แชร์อวดเพื่อนได้ทันที</p>
+      <div class="hero-actions">
+        <a class="hero-primary" href="/quiz">🧭 เริ่มทำแบบทดสอบธาตุ →</a>
       </div>
     </div>
   </section>
@@ -461,7 +510,7 @@
 <script>
 // Version-based cache busting
 (function() {
-  var APP_VERSION = "4.2.0"; // Update this on each deploy
+  var APP_VERSION = "4.2.1-preview"; // Update this on each deploy
   // Test: post-commit hook + reward preview deploy
   var stored = localStorage.getItem('starvia_version');
   
