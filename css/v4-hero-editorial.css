@@ -42,12 +42,19 @@ body:not(.senior) .w {
   padding: 0 28px 96px;
 }
 
-/* ── 2. Topbar Architectural Glass Strip ── */
+/* ── 2. Topbar Architectural Glass Strip & Compact Cosmic Banner ── */
+body:not(.senior) .cosmic-event-banner {
+  padding: 6px 14px;
+  margin: 6px auto 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 body:not(.senior) .sv3-topbar {
   max-width: 1120px;
   width: calc(100% - 56px);
-  margin: 12px auto 8px;
-  padding: 10px 18px;
+  margin: 6px auto 6px;
+  padding: 8px 16px;
   background: rgba(9, 6, 22, 0.72);
   border: 1px solid var(--v4-hairline);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
@@ -58,8 +65,8 @@ body:not(.senior) header.brand-slim {
   position: relative;
   width: 100%;
   max-width: 1120px;
-  margin: 0 auto 28px;
-  padding: 32px 28px 40px;
+  margin: 0 auto 14px;
+  padding: 16px 28px 20px;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--v4-hairline);
@@ -94,8 +101,8 @@ body:not(.senior) .v4-hero-observatory {
 body:not(.senior) .brand-slim .hd-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0 0 8px;
-  margin: 0 0 16px;
+  padding: 0 0 6px;
+  margin: 0 0 10px;
   border: none;
   border-bottom: 1px solid var(--v4-hairline-strong);
   border-radius: 0;
@@ -111,10 +118,10 @@ body:not(.senior) .brand-slim .hd-tag {
 
 body:not(.senior) .brand-slim-logo {
   font-family: var(--font-display);
-  font-size: clamp(46px, 7.2vw, 86px);
+  font-size: clamp(44px, 6.8vw, 78px);
   line-height: 0.96;
   letter-spacing: 0.14em;
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   background: linear-gradient(125deg, #b58425 0%, #fff0b8 32%, #e2be62 66%, #fff7d6 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -124,11 +131,11 @@ body:not(.senior) .brand-slim-logo {
 
 body:not(.senior) .brand-slim .brand-promise {
   font-family: var(--font-body);
-  font-size: clamp(16px, 1.8vw, 18.5px);
-  line-height: 1.75;
+  font-size: clamp(15.5px, 1.7vw, 18px);
+  line-height: 1.65;
   color: #e6def7;
   max-width: 470px;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
 }
 
 body:not(.senior) .brand-slim .hero-actions {
@@ -184,12 +191,12 @@ body:not(.senior) .v4-hero-observatory {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 body:not(.senior) .v4-wheel-stage {
   width: 100%;
-  max-width: 390px;
+  max-width: 315px;
   aspect-ratio: 1 / 1;
   position: relative;
   display: flex;
@@ -301,7 +308,7 @@ body:not(.senior) .v4-core-sub {
 body:not(.senior) .v4-whisper-box {
   width: 100%;
   max-width: 420px;
-  padding: 14px 6px 0;
+  padding: 10px 6px 0;
   border-top: 1px solid var(--v4-hairline);
   text-align: center;
 }
@@ -339,20 +346,20 @@ body:not(.senior) .v4-whisper-meta {
   font-family: var(--font-body);
   font-size: 12px;
   color: #bbaed8;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 
 body:not(.senior) .v4-whisper-text {
   font-family: var(--font-body);
-  font-size: 14.5px;
-  line-height: 1.7;
+  font-size: 13.8px;
+  line-height: 1.55;
   color: #f5eedf;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 body:not(.senior) .v4-whisper-hint {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 11px;
   color: rgba(201, 189, 223, 0.65);
 }
 
@@ -767,9 +774,58 @@ body:not(.senior) .value-card.featured h3 {
 
 /* ── 10. Mobile (390px) Clean, Airy, Zero Overflow, Zero Sticky Overlaps ── */
 @media (max-width: 859px) {
+  body:not(.senior) .cosmic-event-banner {
+    padding: 5px 10px;
+    margin: 4px 12px 4px;
+    gap: 6px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  body:not(.senior) .cosmic-event-banner .ceb-zodiac-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  body:not(.senior) .cosmic-event-banner .ceb-title {
+    font-size: 12px;
+  }
+
+  body:not(.senior) .cosmic-event-banner .ceb-subtitle,
+  body:not(.senior) .cosmic-event-banner .ceb-impact {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  body:not(.senior) .cosmic-event-banner .ceb-cta {
+    margin-top: 2px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+  }
+
   body:not(.senior) .sv3-topbar {
     width: calc(100% - 24px);
-    padding: 10px 12px;
+    margin: 4px auto 6px;
+    padding: 6px 10px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  body:not(.senior) .sv3-crest {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  body:not(.senior) .sv3-brand-name {
+    font-size: 14px;
+  }
+
+  body:not(.senior) .sv3-pill {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11.5px;
   }
 
   body:not(.senior) .w {
@@ -777,34 +833,89 @@ body:not(.senior) .value-card.featured h3 {
   }
 
   body:not(.senior) header.brand-slim {
-    padding: 20px 16px 30px;
-    margin-bottom: 20px;
+    padding: 10px 14px 18px;
+    margin-bottom: 14px;
     text-align: center;
   }
 
   body:not(.senior) header.brand-slim::before {
     right: 50%;
     transform: translateX(50%);
-    width: 300px;
-    height: 300px;
+    width: 260px;
+    height: 260px;
+  }
+
+  body:not(.senior) .brand-slim .hd-tag {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    padding: 0 0 4px;
+    margin: 0 0 8px;
+  }
+
+  body:not(.senior) .brand-slim-logo {
+    font-size: 38px;
+    line-height: 1;
+    margin: 0 0 8px;
   }
 
   body:not(.senior) .brand-slim .brand-promise {
-    margin: 0 auto 22px;
-    font-size: 15px;
+    margin: 0 auto 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
   }
 
   body:not(.senior) .brand-slim .hero-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     justify-content: center;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  body:not(.senior) .brand-slim .hero-actions a,
+  body:not(.senior) .brand-slim .hero-actions .hero-primary,
+  body:not(.senior) .brand-slim .hero-actions .tarot-trigger {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  body:not(.senior) .v4-hero-observatory {
+    gap: 8px;
   }
 
   body:not(.senior) .v4-wheel-stage {
-    max-width: 296px;
+    max-width: 244px;
   }
 
   body:not(.senior) .v4-whisper-box {
-    max-width: 340px;
+    max-width: 356px;
+    padding: 8px 4px 0;
+  }
+
+  body:not(.senior) .v4-whisper-sign {
+    font-size: 13.5px;
+  }
+
+  body:not(.senior) .v4-whisper-meta {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  body:not(.senior) .v4-whisper-text {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  body:not(.senior) .v4-whisper-hint {
+    font-size: 10.5px;
   }
 
   body:not(.senior) .member-hub {
@@ -860,6 +971,79 @@ body.senior header.brand-slim.v4-hero-split {
   border-radius: 0;
   box-shadow: none;
   padding: 24px 16px;
+}
+
+body.senior .brand-slim .hd-tag {
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  letter-spacing: 0.04em !important;
+}
+
+body.senior .brand-slim .brand-promise {
+  color: #000 !important;
+  opacity: 1 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.65 !important;
+  text-shadow: none !important;
+  margin: 10px auto 18px !important;
+}
+
+body.senior .gk-notification {
+  background: #ffffe0 !important;
+  border: 3px solid #000 !important;
+  color: #000 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+  bottom: 78px !important;
+}
+
+body.senior .gk-notif-sparkle {
+  display: none !important;
+}
+
+body.senior .gk-notif-title {
+  color: #7a4a00 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+body.senior .gk-notif-name {
+  color: #000 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+body.senior .gk-notif-desc {
+  color: #111 !important;
+  font-size: 15px !important;
+}
+
+body.senior .ob-premium-teaser,
+body.senior .ob-premium-offer {
+  background: #ffffe0 !important;
+  border: 2px solid #000 !important;
+  color: #000 !important;
+}
+
+body.senior .ob-premium-teaser p,
+body.senior .ob-premium-offer p,
+body.senior .ob-premium-price,
+body.senior .ob-streak-counter,
+body.senior .ob-streak-count,
+body.senior .ob-streak-label {
+  color: #000 !important;
+}
+
+body.senior .ob-streak {
+  background: #fff !important;
+  border: 2px solid #000 !important;
 }
 
 body.senior .v4-wheel-stage,
