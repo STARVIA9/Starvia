@@ -238,9 +238,8 @@ var MemberHub = (function() {
       + sampleGods().map(function (g, idx) {
         var t = tiers[idx % tiers.length];
         return '<div class="pack-sample-cell"><div class="pack-sample-frame">'
-          + '<span class="pack-sample-tier ' + t.cls + '">' + t.txt + '</span>'
           + '<img src="assets/pack-cards/' + g.img + '.jpg" alt="เทพ' + g.z + '" loading="lazy">'
-          + '</div><small>' + g.z + ' · ' + g.g + '</small></div>';
+          + '</div><span class="pack-sample-tier ' + t.cls + '">' + t.txt + '</span><small>' + g.z + ' · ' + g.g + '</small></div>';
       }).join('') + '</div></div>';
   }
 
@@ -429,9 +428,9 @@ var MemberHub = (function() {
         + '</div>'
         + sampleHtml()
         + '<ul class="pack-perks">'
-        + '<li><span>🎴</span><b>ไพ่เทพ 12 ราศีทุกเดือน</b> · เจาะดวง 5 ด้าน + ลุ้นเลขลับ &amp; วันจังหวะทอง</li>'
-        + '<li><span>🔮</span><b>ปลดล็อกดวงเต็มทุกโหมด</b> · ตัวเอง 7 เสา · ดวงคู่ 5 ข้อ · ฤกษ์ 24 ชม. · ทาโรต์ 3 ใบ</li>'
-        + '<li><span>🌕</span><b>คืนจันทร์เพ็ญ + ไพ่ทอง</b> · คำทำนายลับรายเดือน &amp; เช็กอินครบ 20 วันรับไพ่ทอง</li>'
+        + '<li><span>🎴</span><div class="pack-perk-txt"><b>ไพ่เทพ 12 ราศีทุกเดือน</b> · เจาะดวง 5 ด้าน + ลุ้นเลขลับ &amp; วันจังหวะทอง</div></li>'
+        + '<li><span>🔮</span><div class="pack-perk-txt"><b>ปลดล็อกดวงเต็มทุกโหมด</b> · ตัวเอง 7 เสา · ดวงคู่ 5 ข้อ · ฤกษ์ 24 ชม. · ทาโรต์ 3 ใบ</div></li>'
+        + '<li><span>🌕</span><div class="pack-perk-txt"><b>คืนจันทร์เพ็ญ + ไพ่ทอง</b> · คำทำนายลับรายเดือน &amp; เช็กอินครบ 20 วันรับไพ่ทอง</div></li>'
         + '</ul>'
         + '<button class="rbtn rbtn-clear pack-buy-btn" data-action="open-payment">✦ เปิดซอง + ปลดล็อกทุกโหมด · 199฿/เดือน</button>'
         + '<div class="pack-buy-note">ไม่ต้องผูกบัตร · รับรหัส PIN เข้าใช้งานได้ทันทีทุกเครื่อง</div>';
