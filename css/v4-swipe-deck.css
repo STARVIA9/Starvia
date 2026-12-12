@@ -50,6 +50,7 @@ body:not(.senior) #r2.cm-doc {
 body:not(.senior) #r0.cm-doc .cm-open,
 body:not(.senior) #r1.cm-doc .cm-open,
 body:not(.senior) #r2.cm-doc .cm-open {
+  scroll-margin-top: 96px;
   border-color: rgba(246, 220, 136, 0.34);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48), 0 0 28px rgba(226, 190, 98, 0.1);
 }
@@ -85,6 +86,7 @@ body:not(.senior) #r0.cm-doc .cm-back:first-of-type,
 body:not(.senior) #r1.cm-doc .cm-back:first-of-type,
 body:not(.senior) #r2.cm-doc .cm-back:first-of-type {
   display: flex;
+  margin: 4px auto 22px;
 }
 
 body:not(.senior) #r0.cm-doc .cm-back:last-of-type,
@@ -92,16 +94,6 @@ body:not(.senior) #r1.cm-doc .cm-back:last-of-type,
 body:not(.senior) #r2.cm-doc .cm-back:last-of-type {
   display: flex;
   margin: 22px auto 4px;
-}
-
-@media (min-width: 768px) {
-  body:not(.senior) #r0.cm-doc .cm-back:first-of-type,
-  body:not(.senior) #r1.cm-doc .cm-back:first-of-type,
-  body:not(.senior) #r2.cm-doc .cm-back:first-of-type {
-    position: sticky;
-    top: 76px;
-    z-index: 35;
-  }
 }
 
 body:not(.senior) #r0.cm-doc .cm-back:hover,

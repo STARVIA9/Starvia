@@ -218,3 +218,58 @@ describe('STARVIA non-Buddhist cosmic copy & clean active source regression', ()
     expect(violations).toEqual([]);
   });
 });
+
+describe('STARVIA interactive SVG tooltips & accessibility polish', () => {
+  const INTERACTIVE_METHODS = [
+    'lifeArcSpline',
+    'bioClock24h',
+    'domainRadar',
+    'weeklyAuraStrip',
+    'thaksaWheel',
+    'rusikEnneagram',
+  ];
+
+  it.each(INTERACTIVE_METHODS)('%s emits .sv-hit interactive targets with clean data-sv-tip attributes', (method) => {
+    const { windowApi } = loadStarviaSvg();
+    const svg = windowApi[method](...(SAMPLE_ARGS[method] || [{}]));
+    expect(svg).toContain('sv-hit');
+    expect(svg).toContain('data-sv-tip="');
+    expect(svg).toContain('role="button"');
+  });
+
+  it('creates/updates .sv-tip-bar and toggles .is-active when clicking a .sv-hit node in JSDOM', () => {
+    const source = fs.readFileSync(path.resolve('js/starvia-svg.js'), 'utf8');
+    const dom = new JSDOM('<!doctype html><html lang="th"><body><div id="mount" class="sv-svg-wrap"></div></body></html>', {
+      url: 'http://localhost',
+      runScripts: 'outside-only',
+    });
+    const ctx = dom.getInternalVMContext();
+    vm.runInContext(source, ctx, { filename: 'js/starvia-svg.js' });
+
+    const mount = dom.window.document.getElementById('mount');
+    mount.innerHTML = dom.window.StarviaSVG.lifeArcSpline({
+      points: [60, 82, 74, 90],
+      pivotAges: [28, 36],
+      currentAge: 34,
+      periods: ['วางรากฐาน', 'ทะยาน'],
+    });
+
+    const hits = mount.querySelectorAll('.sv-hit[data-sv-tip]');
+    expect(hits.length).toBeGreaterThanOrEqual(4);
+
+    const firstHit = hits[0];
+    const expectedTip = firstHit.getAttribute('data-sv-tip');
+    firstHit.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+
+    const tipBar = mount.querySelector('.sv-tip-bar');
+    expect(tipBar).toBeTruthy();
+    expect(tipBar.textContent).toContain(expectedTip);
+    expect(firstHit.classList.contains('is-active')).toBe(true);
+
+    const secondHit = hits[1];
+    secondHit.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    expect(firstHit.classList.contains('is-active')).toBe(false);
+    expect(secondHit.classList.contains('is-active')).toBe(true);
+    expect(tipBar.textContent).toContain(secondHit.getAttribute('data-sv-tip'));
+  });
+});

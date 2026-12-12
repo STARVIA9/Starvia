@@ -192,6 +192,36 @@
     return h >>> 0;
   }
 
+  function hitAttrs(extraClass, tipText) {
+    var safeTip = esc(tipText);
+    var cls = extraClass ? (extraClass + ' sv-hit') : 'sv-hit';
+    return (
+      ' class="' + cls + '"' +
+      ' tabindex="0"' +
+      ' role="button"' +
+      ' aria-label="' + safeTip + '"' +
+      ' data-sv-tip="' + safeTip + '"'
+    );
+  }
+
+  function interpCurveY(coords, targetX, fallbackY) {
+    if (!Array.isArray(coords) || !coords.length) return fallbackY;
+    if (targetX <= coords[0].x) return coords[0].y;
+    var last = coords[coords.length - 1];
+    if (targetX >= last.x) return last.y;
+    for (var i = 0; i < coords.length - 1; i += 1) {
+      var a = coords[i];
+      var b = coords[i + 1];
+      if (targetX >= a.x && targetX <= b.x) {
+        var span = b.x - a.x;
+        if (span <= 0.001) return a.y;
+        var t = (targetX - a.x) / span;
+        return +(a.y + (b.y - a.y) * t).toFixed(1);
+      }
+    }
+    return fallbackY;
+  }
+
   // =========================================================================
   // MODE 0 (10 methods)
   // =========================================================================
@@ -438,7 +468,10 @@
       polyPts.push(valPt.x + ',' + valPt.y);
 
       axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + outer.x + '" y2="' + outer.y + '" stroke="rgba(212,175,55,0.18)" class="sv-axis"/>';
-      axes += '<circle cx="' + valPt.x + '" cy="' + valPt.y + '" r="4.2" fill="' + (items[idx].locked ? '#8b5cf6' : '#f6dc88') + '" class="sv-dot-active"/>';
+      var tipDomain = items[idx].locked
+        ? (items[idx].label + ': ปลดล็อกพรีเมียมเพื่อดูคะแนนเต็ม')
+        : (items[idx].label + ': ' + items[idx].score + '%');
+      axes += '<circle cx="' + valPt.x + '" cy="' + valPt.y + '" r="5" fill="' + (items[idx].locked ? '#8b5cf6' : '#f6dc88') + '"' + hitAttrs('sv-dot-active', tipDomain) + '/>';
       var anchor = Math.abs(lblPt.x - cx) < 12 ? 'middle' : (lblPt.x > cx ? 'start' : 'end');
       var lockSuffix = items[idx].locked ? ' 🔒' : (' ' + items[idx].score + '%');
       axes += '<text x="' + lblPt.x + '" y="' + (lblPt.y + 3.5) + '" text-anchor="' + anchor + '" font-size="10" font-weight="600" class="sv-txt">' + esc(items[idx].label) + lockSuffix + '</text>';
@@ -662,12 +695,14 @@
     var spline = smoothPath(coords);
     var area = spline + ' L ' + coords[coords.length - 1].x + ' ' + baseY + ' L ' + coords[0].x + ' ' + baseY + ' Z';
     var curX = +(x0 + (currentAge / 84) * (x1 - x0)).toFixed(1);
+    var curY = interpCurveY(coords, curX, 62);
 
     var pivots = '';
     for (var p = 0; p < pivotAges.length; p += 1) {
-      var pa = clamp(num(pivotAges[p], 30), 0, 84);
+      var pa = clamp(Math.round(num(pivotAges[p], 30)), 0, 84);
       var px2 = +(x0 + (pa / 84) * (x1 - x0)).toFixed(1);
-      pivots += '<circle cx="' + px2 + '" cy="' + (baseY - 46) + '" r="3.5" fill="#f472b6" class="sv-accent-rose"/>';
+      var py2 = interpCurveY(coords, px2, baseY - 46);
+      pivots += '<circle cx="' + px2 + '" cy="' + py2 + '" r="5" fill="#f472b6" stroke="#0d1226" stroke-width="1.2"' + hitAttrs('sv-accent-rose', 'จุดเปลี่ยนช่วงอายุ ' + pa + ' ปี · จังหวะปรับทิศทางชีวิต') + '/>';
     }
 
     var segColors = ['#38bdf8', '#f472b6', '#d4af37', '#34d399', '#8b5cf6', '#fb923c', '#f6dc88'];
@@ -676,7 +711,7 @@
     for (var s = 0; s < periods.length; s += 1) {
       var sx = +(x0 + s * segW).toFixed(1);
       var pTxt = typeof periods[s] === 'object' ? (periods[s].label || periods[s].name || '') : periods[s];
-      segBar += '<rect x="' + sx + '" y="144" width="' + (segW - 3).toFixed(1) + '" height="10" rx="4" fill="' + segColors[s % segColors.length] + '" fill-opacity="0.82"/>';
+      segBar += '<rect x="' + sx + '" y="144" width="' + (segW - 3).toFixed(1) + '" height="10" rx="4" fill="' + segColors[s % segColors.length] + '" fill-opacity="0.82"' + hitAttrs('', 'ช่วงทักษาที่ ' + (s + 1) + ': ' + String(pTxt || ('ช่วงที่ ' + (s + 1)))) + '/>';
       if (periods.length <= 5) {
         segBar += '<text x="' + (sx + segW / 2 - 1.5).toFixed(1) + '" y="168" text-anchor="middle" font-size="8.5" class="sv-txt-muted">' + esc(pTxt) + '</text>';
       }
@@ -693,7 +728,7 @@
       '<path d="' + spline + '" fill="none" stroke="#f6dc88" stroke-width="2.4" class="sv-accent-gold"/>' +
       pivots +
       '<line x1="' + curX + '" y1="24" x2="' + curX + '" y2="' + baseY + '" stroke="#fff0b8" stroke-width="1.6" stroke-dasharray="3 2" class="sv-accent-emerald"/>' +
-      '<circle cx="' + curX + '" cy="62" r="5.5" fill="#fff0b8" stroke="#0d1226" stroke-width="1.8" class="sv-dot-active"/>' +
+      '<circle cx="' + curX + '" cy="' + curY + '" r="6" fill="#fff0b8" stroke="#0d1226" stroke-width="1.8"' + hitAttrs('sv-dot-active', 'อายุปัจจุบัน ' + currentAge + ' ปี · ตำแหน่งของคุณบนเส้นกราฟ') + '/>' +
       '<text x="' + clamp(curX, 62, 278) + '" y="19" text-anchor="middle" font-size="9.5" font-weight="700" class="sv-txt-strong">อายุปัจจุบัน (' + currentAge + ' ปี)</text>' +
       segBar +
       '<text x="170" y="185" text-anchor="middle" font-size="9" class="sv-txt-muted">เส้นทางทักษา 0–84 ปี</text>';
@@ -709,6 +744,16 @@
     var weaknessPlanet = esc(o.weaknessPlanet || 'กาลกิณี');
 
     var houses = ['บริวาร', 'อายุ', 'เดช', 'ศรี', 'มูละ', 'อุตสาหะ', 'มนตรี', 'กาลกิณี'];
+    var houseMeanings = {
+      'บริวาร': 'คนรอบข้าง ครอบครัว และทีมงาน',
+      'อายุ': 'พลังชีวิต สุขภาพ และจังหวะความเป็นอยู่',
+      'เดช': 'พลังอำนาจ ความน่าเชื่อถือ และความกล้า',
+      'ศรี': 'เสน่ห์ โชคลาภ และแรงดึงดูดสิ่งดี',
+      'มูละ': 'รากฐาน ทรัพย์สิน และความมั่นคง',
+      'อุตสาหะ': 'ความมุ่งมั่น การลงมือทำ และความก้าวหน้า',
+      'มนตรี': 'ผู้สนับสนุน คนอุปถัมภ์ และโอกาสดี',
+      'กาลกิณี': 'จุดควรระวัง อารมณ์ และการเลี่ยงปะทะ'
+    };
     var gBg = uid('tw-bg');
     var cx = 150;
     var cy = 104;
@@ -722,8 +767,9 @@
       var isKal = label === 'กาลกิณี';
       var cls = isSri ? 'sv-node sv-node--gold' : (isKal ? 'sv-node sv-node--rose' : 'sv-node');
       var stroke = isSri ? '#f6dc88' : (isKal ? '#f472b6' : 'rgba(212,175,55,0.4)');
-      nodes += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="19" fill="rgba(255,255,255,0.05)" stroke="' + stroke + '" stroke-width="' + (isSri || isKal ? '1.8' : '1.1') + '" class="' + cls + '"/>';
-      nodes += '<text x="' + pt.x + '" y="' + (pt.y + 3.5) + '" text-anchor="middle" font-size="8.8" font-weight="' + (isSri || isKal ? '700' : '500') + '" class="' + (isSri || isKal ? 'sv-txt-strong' : 'sv-txt') + '">' + label + '</text>';
+      var thaksaTip = 'ภูมิ' + label + ' · ' + (houseMeanings[label] || '');
+      nodes += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="19" fill="rgba(255,255,255,0.05)" stroke="' + stroke + '" stroke-width="' + (isSri || isKal ? '1.8' : '1.1') + '"' + hitAttrs(cls, thaksaTip) + '/>';
+      nodes += '<text x="' + pt.x + '" y="' + (pt.y + 3.5) + '" pointer-events="none" text-anchor="middle" font-size="8.8" font-weight="' + (isSri || isKal ? '700' : '500') + '" class="' + (isSri || isKal ? 'sv-txt-strong' : 'sv-txt') + '">' + label + '</text>';
     }
 
     var body =
@@ -1046,7 +1092,9 @@
       var p = pts[k];
       var s = p.item.score;
       var col = s >= 80 ? '#34d399' : (s >= 70 ? '#f6dc88' : '#f472b6');
-      dots += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.item.isToday ? '8.5' : '5.5') + '" fill="' + col + '" stroke="#0d1226" stroke-width="2" class="sv-dot-active"/>';
+      var dayLevel = s >= 80 ? 'ดีมาก' : (s >= 70 ? 'ราบรื่น' : 'ระวัง');
+      var dayTip = 'วัน' + p.item.label + ': พลัง ' + s + '% (' + dayLevel + ')';
+      dots += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.item.isToday ? '8.5' : '6') + '" fill="' + col + '" stroke="#0d1226" stroke-width="2"' + hitAttrs('sv-dot-active', dayTip) + '/>';
       dots += '<text x="' + p.x + '" y="148" text-anchor="middle" font-size="10.5" font-weight="' + (p.item.isToday ? '700' : '500') + '" class="' + (p.item.isToday ? 'sv-txt-strong' : 'sv-txt') + '">' + esc(p.item.label) + '</text>';
       dots += '<text x="' + p.x + '" y="' + (p.y - 12) + '" text-anchor="middle" font-size="8.8" class="sv-txt-muted">' + (p.item.isToday ? 'วันนี้' : (s + '%')) + '</text>';
     }
@@ -1078,7 +1126,13 @@
       var slot = yamSlots[i];
       var q = slot && typeof slot === 'object' ? String(slot.quality || slot.status || 'good').toLowerCase() : String(slot || (i % 3 === 0 ? 'peak' : 'good'));
       var col = q === 'caution' || q === 'bad' ? '#f472b6' : (q === 'peak' || q === 'best' ? '#f6dc88' : '#34d399');
-      yamArcs += '<path d="' + arcPath(cx, cy, 54, i * 45 + 3, (i + 1) * 45 - 3) + '" fill="none" stroke="' + col + '" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round"/>';
+      var yLevel = q === 'caution' || q === 'bad' ? 'ระวัง' : (q === 'peak' || q === 'best' ? 'ดีเยี่ยม' : 'ราบรื่น');
+      var yStart = (i * 3);
+      var yEnd = (i + 1) * 3;
+      var yRange = (yStart < 10 ? '0' : '') + yStart + ':00–' + (yEnd < 10 ? '0' : '') + yEnd + ':00 น.';
+      var yLabel = slot && typeof slot === 'object' && slot.label ? (' (' + String(slot.label) + ')') : '';
+      var yamTip = 'ยามที่ ' + (i + 1) + ' (' + yRange + ')' + yLabel + ' · ระดับพลัง: ' + yLevel;
+      yamArcs += '<path d="' + arcPath(cx, cy, 54, i * 45 + 3, (i + 1) * 45 - 3) + '" fill="none" stroke="' + col + '" stroke-opacity="0.72" stroke-width="9" stroke-linecap="round"' + hitAttrs('', yamTip) + '/>';
     }
 
     var hh = Math.floor(hour);
@@ -1088,13 +1142,13 @@
     var body =
       '<defs><radialGradient id="' + gBg + '" cx="50%" cy="48%" r="60%"><stop offset="0%" stop-color="#0f2538"/><stop offset="100%" stop-color="#090d1f"/></radialGradient></defs>' +
       '<rect x="4" y="4" width="272" height="212" rx="18" fill="url(#' + gBg + ')" class="sv-card-bg"/>' +
-      '<path d="' + arcPath(cx, cy, 76, 0, 88) + '" fill="none" stroke="#38bdf8" stroke-width="10" stroke-opacity="0.55"/>' +
-      '<path d="' + arcPath(cx, cy, 76, 92, 178) + '" fill="none" stroke="#fb923c" stroke-width="10" stroke-opacity="0.65"/>' +
-      '<path d="' + arcPath(cx, cy, 76, 182, 268) + '" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-opacity="0.55"/>' +
-      '<path d="' + arcPath(cx, cy, 76, 272, 358) + '" fill="none" stroke="#34d399" stroke-width="10" stroke-opacity="0.55"/>' +
+      '<path d="' + arcPath(cx, cy, 76, 0, 88) + '" fill="none" stroke="#38bdf8" stroke-width="10" stroke-opacity="0.55"' + hitAttrs('', '00:00–06:00 น. · พักฟื้นพลังงาน') + '/>' +
+      '<path d="' + arcPath(cx, cy, 76, 92, 178) + '" fill="none" stroke="#fb923c" stroke-width="10" stroke-opacity="0.65"' + hitAttrs('', '06:00–12:00 น. · ช่วงปลุกพลังเริ่มต้น') + '/>' +
+      '<path d="' + arcPath(cx, cy, 76, 182, 268) + '" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-opacity="0.55"' + hitAttrs('', '12:00–18:00 น. · ช่วงลุยงานและสื่อสาร') + '/>' +
+      '<path d="' + arcPath(cx, cy, 76, 272, 358) + '" fill="none" stroke="#34d399" stroke-width="10" stroke-opacity="0.55"' + hitAttrs('', '18:00–24:00 น. · ช่วงผ่อนคลายและทบทวน') + '/>' +
       yamArcs +
       '<line x1="' + cx + '" y1="' + cy + '" x2="' + tip.x + '" y2="' + tip.y + '" stroke="#fff0b8" stroke-width="2.6" stroke-linecap="round" class="sv-accent-gold"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#34d399" stroke="#fff0b8" stroke-width="1.5" class="sv-dot-active"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#34d399" stroke="#fff0b8" stroke-width="1.5"' + hitAttrs('sv-dot-active', 'เวลาปัจจุบัน ' + timeTxt + ' · พลังธาตุ' + String(el.th || '')) + '/>' +
       '<text x="' + cx + '" y="22" text-anchor="middle" font-size="9.5" class="sv-txt-muted">00:00</text>' +
       '<text x="238" y="113" text-anchor="middle" font-size="9.5" class="sv-txt-muted">06:00</text>' +
       '<text x="' + cx + '" y="204" text-anchor="middle" font-size="9.5" class="sv-txt-strong">12:00 · เวลา ' + timeTxt + ' (ธาตุ' + esc(el.th) + ')</text>' +
@@ -1122,12 +1176,24 @@
       starPts.push(target.x + ',' + target.y);
     }
 
+    var rusikNotes = [
+      'เด่นด้านขอความร่วมมือและเจรจา',
+      'เด่นด้านการเงิน การลงทุน และขยายผล',
+      'เด่นด้านการตัดสินใจไวและแก้เกม',
+      'เด่นด้านความมั่นคง ที่ดิน และงานระยะยาว',
+      'เด่นด้านการเดินทาง ติดต่อ และสื่อสาร',
+      'เด่นด้านเสน่ห์ ศิลปะ และการเจรจานุ่มนวล',
+      'เด่นด้านความเด็ดขาดและตัดสิ่งค้างคา',
+      'เด่นด้านความเป็นผู้นำ และเปิดงานใหญ่',
+      'เด่นด้านความสงบ การเรียนรู้ และวางแผนลึกซึ้ง'
+    ];
     var nodes = '';
     for (var k = 0; k < 9; k += 1) {
       var p = pts[k];
       var act = k === activeIdx;
-      nodes += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (act ? '11' : '7') + '" fill="' + (act ? '#f6dc88' : '#1b143d') + '" stroke="' + (act ? '#fff0b8' : '#d4af37') + '" stroke-width="' + (act ? '2' : '1.2') + '" class="sv-node"/>';
-      nodes += '<text x="' + p.x + '" y="' + (p.y + 3.5) + '" text-anchor="middle" font-size="' + (act ? '10' : '8.5') + '" font-weight="700" class="' + (act ? 'sv-txt-dark' : 'sv-txt') + '">' + (k + 1) + '</text>';
+      var rusikTip = 'ฤกษ์ที่ ' + (k + 1) + ' · ' + rusikNames[k] + 'ฤกษ์ (' + rusikNotes[k] + ')';
+      nodes += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (act ? '11' : '8') + '" fill="' + (act ? '#f6dc88' : '#1b143d') + '" stroke="' + (act ? '#fff0b8' : '#d4af37') + '" stroke-width="' + (act ? '2' : '1.2') + '"' + hitAttrs('sv-node', rusikTip) + '/>';
+      nodes += '<text x="' + p.x + '" y="' + (p.y + 3.5) + '" pointer-events="none" text-anchor="middle" font-size="' + (act ? '10' : '8.5') + '" font-weight="700" class="' + (act ? 'sv-txt-dark' : 'sv-txt') + '">' + (k + 1) + '</text>';
     }
 
     var activePt = pts[activeIdx];
@@ -1362,7 +1428,70 @@
     return svgShell(280, 215, 'quiz-element-radar', 'เรดาร์ 4 ธาตุจากแบบทดสอบ', body);
   }
 
+  function showHitTip(hitEl) {
+    if (!hitEl || typeof hitEl.getAttribute !== 'function') return;
+    var tipText = hitEl.getAttribute('data-sv-tip');
+    if (!tipText) return;
+    var svgEl = hitEl.closest ? hitEl.closest('svg.sv-svg') : null;
+    if (!svgEl) return;
+
+    var hits = svgEl.querySelectorAll('.sv-hit');
+    for (var i = 0; i < hits.length; i += 1) {
+      if (hits[i] === hitEl) hits[i].classList.add('is-active');
+      else hits[i].classList.remove('is-active');
+    }
+
+    var wrapEl = svgEl.closest ? (svgEl.closest('.sv-svg-wrap') || svgEl.closest('.sv-svg-card') || svgEl.parentNode) : svgEl.parentNode;
+    if (!wrapEl || !wrapEl.ownerDocument) return;
+
+    var bar = wrapEl.querySelector('.sv-tip-bar');
+    if (!bar) {
+      bar = wrapEl.ownerDocument.createElement('div');
+      bar.className = 'sv-tip-bar';
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+      if (svgEl.nextSibling) wrapEl.insertBefore(bar, svgEl.nextSibling);
+      else wrapEl.appendChild(bar);
+    }
+    bar.textContent = '✦ ' + tipText;
+  }
+
+  function bindInteractive(rootDoc) {
+    var doc = rootDoc || (typeof document !== 'undefined' ? document : null);
+    if (!doc || typeof doc.addEventListener !== 'function') return false;
+    if (doc._svInteractiveBound) return true;
+    doc._svInteractiveBound = true;
+
+    function resolveTarget(ev) {
+      var t = ev && ev.target;
+      return t && t.closest ? t.closest('.sv-svg .sv-hit[data-sv-tip]') : null;
+    }
+
+    doc.addEventListener('mouseover', function (ev) {
+      var hit = resolveTarget(ev);
+      if (hit) showHitTip(hit);
+    });
+    doc.addEventListener('click', function (ev) {
+      var hit = resolveTarget(ev);
+      if (hit) showHitTip(hit);
+    });
+    doc.addEventListener('focusin', function (ev) {
+      var hit = resolveTarget(ev);
+      if (hit) showHitTip(hit);
+    });
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      var hit = resolveTarget(ev);
+      if (hit) {
+        if (typeof ev.preventDefault === 'function') ev.preventDefault();
+        showHitTip(hit);
+      }
+    });
+    return true;
+  }
+
   var StarviaSVG = {
+    bindInteractive: bindInteractive,
     // Mode 0 (10)
     natalAstrolabe: natalAstrolabe,
     dailyCompass: dailyCompass,
@@ -1397,4 +1526,5 @@
   if (typeof window !== 'undefined') window.StarviaSVG = StarviaSVG;
   if (typeof globalThis !== 'undefined') globalThis.StarviaSVG = StarviaSVG;
   if (typeof module !== 'undefined' && module.exports) module.exports = StarviaSVG;
+  if (typeof document !== 'undefined') bindInteractive(document);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
