@@ -1,0 +1,933 @@
+/* ===== STARVIA V4 — Celestial Observatory & Luxury Editorial Canvas =====
+   All dark/editorial rules are strictly scoped to body:not(.senior).
+   Full body.senior high-contrast light protection is preserved at the bottom.
+   Fonts: Chakra Petch (display) + Sarabun (body) ONLY.
+*/
+
+/* ── 1. Full-Bleed Cosmic Canvas & Mode-Reactive Nebula Pools ── */
+body:not(.senior) {
+  --v4-hairline: rgba(226, 190, 98, 0.25);
+  --v4-hairline-strong: rgba(226, 190, 98, 0.45);
+  --v4-gold: #e2be62;
+  --v4-gold-bright: #fff0b8;
+  --v4-obsidian: rgba(10, 7, 24, 0.78);
+  --font-display: 'Chakra Petch', 'Sarabun', sans-serif;
+  --font-body: 'Sarabun', sans-serif;
+  background:
+    radial-gradient(ellipse 980px 580px at 78% 6%, rgba(226, 190, 98, 0.13), transparent 62%),
+    radial-gradient(ellipse 880px 620px at 12% 10%, rgba(114, 72, 209, 0.28), transparent 64%),
+    radial-gradient(ellipse 760px 520px at 50% 62%, rgba(78, 46, 152, 0.16), transparent 68%),
+    linear-gradient(165deg, #04020b 0%, #0b071c 46%, #05030e 100%);
+  overflow-x: clip;
+}
+
+body:not(.senior)[data-mode="love"] {
+  background:
+    radial-gradient(ellipse 980px 580px at 78% 6%, rgba(240, 140, 184, 0.15), transparent 62%),
+    radial-gradient(ellipse 880px 620px at 12% 10%, rgba(176, 56, 120, 0.26), transparent 64%),
+    radial-gradient(ellipse 760px 520px at 50% 62%, rgba(118, 36, 92, 0.14), transparent 68%),
+    linear-gradient(165deg, #06020d 0%, #140720 48%, #06030e 100%);
+}
+
+body:not(.senior)[data-mode="ausp"] {
+  background:
+    radial-gradient(ellipse 980px 580px at 78% 6%, rgba(95, 224, 197, 0.14), transparent 62%),
+    radial-gradient(ellipse 880px 620px at 12% 10%, rgba(42, 138, 128, 0.24), transparent 64%),
+    radial-gradient(ellipse 760px 520px at 50% 62%, rgba(32, 92, 108, 0.14), transparent 68%),
+    linear-gradient(165deg, #030811 0%, #091324 48%, #04030d 100%);
+}
+
+body:not(.senior) .w {
+  max-width: 1120px;
+  padding: 0 28px 96px;
+}
+
+/* ── 2. Topbar Architectural Glass Strip ── */
+body:not(.senior) .sv3-topbar {
+  max-width: 1120px;
+  width: calc(100% - 56px);
+  margin: 12px auto 8px;
+  padding: 10px 18px;
+  background: rgba(9, 6, 22, 0.72);
+  border: 1px solid var(--v4-hairline);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+/* ── 3. Frameless Open Editorial Hero + Interactive 12-Zodiac Wheel ── */
+body:not(.senior) header.brand-slim {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 28px;
+  padding: 32px 28px 40px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--v4-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+body:not(.senior) header.brand-slim::before {
+  content: "";
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 190, 98, 0.12) 0%, rgba(114, 72, 209, 0.08) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body:not(.senior) header.brand-slim.v4-hero-split .sv3-orbit {
+  display: none;
+}
+
+body:not(.senior) .v4-hero-editorial,
+body:not(.senior) .v4-hero-observatory {
+  position: relative;
+  z-index: 1;
+}
+
+body:not(.senior) .brand-slim .hd-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0 8px;
+  margin: 0 0 16px;
+  border: none;
+  border-bottom: 1px solid var(--v4-hairline-strong);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--v4-gold);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+body:not(.senior) .brand-slim-logo {
+  font-family: var(--font-display);
+  font-size: clamp(46px, 7.2vw, 86px);
+  line-height: 0.96;
+  letter-spacing: 0.14em;
+  margin: 0 0 18px;
+  background: linear-gradient(125deg, #b58425 0%, #fff0b8 32%, #e2be62 66%, #fff7d6 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+body:not(.senior) .brand-slim .brand-promise {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.8vw, 18.5px);
+  line-height: 1.75;
+  color: #e6def7;
+  max-width: 470px;
+  margin: 0 0 28px;
+}
+
+body:not(.senior) .brand-slim .hero-actions {
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+body:not(.senior) .brand-slim .hero-primary {
+  min-height: 48px;
+  padding: 12px 28px;
+  font-size: 15.5px;
+  letter-spacing: 0.03em;
+}
+
+body:not(.senior) .brand-slim .tarot-trigger {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v4-hairline-strong);
+  color: var(--v4-gold-bright);
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+body:not(.senior) .brand-slim .tarot-trigger:hover {
+  transform: translateY(-2px);
+  border-color: var(--v4-gold-bright);
+  background: rgba(226, 190, 98, 0.1);
+}
+
+/* Desktop 2-column Asymmetric Observatory Split */
+@media (min-width: 860px) {
+  body:not(.senior) header.brand-slim.v4-hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(350px, 0.96fr);
+    gap: 40px;
+    align-items: center;
+    text-align: left;
+  }
+
+  body:not(.senior) header.brand-slim.v4-hero-split .brand-promise {
+    margin-left: 0;
+  }
+
+  body:not(.senior) header.brand-slim.v4-hero-split .hero-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ── 4. Interactive 12-Zodiac Astrolabe Wheel & Whisper Readout ── */
+body:not(.senior) .v4-hero-observatory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+body:not(.senior) .v4-wheel-stage {
+  width: 100%;
+  max-width: 390px;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body:not(.senior) .v4-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 20px 54px rgba(0, 0, 0, 0.55));
+}
+
+body:not(.senior) .v4-wheel-constellation {
+  transform-origin: 210px 210px;
+  transition: transform 0.14s linear;
+}
+
+body:not(.senior) .v4-wheel-pointer {
+  transform-origin: 210px 210px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:not(.senior) .v4-znode {
+  cursor: pointer;
+  outline: none;
+}
+
+body:not(.senior) .v4-znode-halo {
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+body:not(.senior) .v4-znode:hover .v4-znode-halo,
+body:not(.senior) .v4-znode:focus-visible .v4-znode-halo,
+body:not(.senior) .v4-znode.is-active .v4-znode-halo {
+  opacity: 1;
+  stroke: var(--v4-gold-bright);
+}
+
+body:not(.senior) .v4-znode-disc {
+  transition: fill 0.24s ease, stroke 0.24s ease;
+}
+
+body:not(.senior) .v4-znode:hover .v4-znode-disc,
+body:not(.senior) .v4-znode:focus-visible .v4-znode-disc,
+body:not(.senior) .v4-znode.is-active .v4-znode-disc {
+  fill: #24184a;
+  stroke: var(--v4-gold-bright);
+  stroke-width: 1.5;
+}
+
+body:not(.senior) .v4-znode.is-sun .v4-znode-disc {
+  stroke: rgba(255, 240, 184, 0.85);
+}
+
+body:not(.senior) .v4-znode-glyph {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  fill: #f6dc88;
+  pointer-events: none;
+}
+
+body:not(.senior) .v4-znode.is-active .v4-znode-glyph {
+  fill: #ffffff;
+}
+
+body:not(.senior) .v4-znode-name {
+  font-family: var(--font-display);
+  font-size: 8.8px;
+  font-weight: 600;
+  fill: #d0c4ea;
+  pointer-events: none;
+}
+
+body:not(.senior) .v4-znode.is-active .v4-znode-name {
+  fill: var(--v4-gold-bright);
+}
+
+body:not(.senior) .v4-core-kicker {
+  font-family: var(--font-display);
+  font-size: 8.6px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  fill: var(--v4-gold);
+}
+
+body:not(.senior) .v4-core-glyph {
+  font-family: var(--font-body);
+  font-size: 32px;
+  fill: var(--v4-gold-bright);
+}
+
+body:not(.senior) .v4-core-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+
+body:not(.senior) .v4-core-sub {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  fill: #c9bddf;
+}
+
+body:not(.senior) .v4-whisper-box {
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 6px 0;
+  border-top: 1px solid var(--v4-hairline);
+  text-align: center;
+}
+
+body:not(.senior) .v4-whisper-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+body:not(.senior) .v4-whisper-sign {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--v4-gold-bright);
+  letter-spacing: 0.04em;
+}
+
+body:not(.senior) .v4-whisper-reset {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--v4-hairline-strong);
+  background: rgba(226, 190, 98, 0.1);
+  color: var(--v4-gold-bright);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body:not(.senior) .v4-whisper-meta {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #bbaed8;
+  margin-bottom: 8px;
+}
+
+body:not(.senior) .v4-whisper-text {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #f5eedf;
+  margin: 0 0 6px;
+}
+
+body:not(.senior) .v4-whisper-hint {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: rgba(201, 189, 223, 0.65);
+}
+
+/* ── 5. #member-hub — Sleek Architectural Horizontal VIP Observatory Strip ── */
+body:not(.senior) .member-hub {
+  max-width: 100%;
+  margin: 0 auto 28px;
+  padding: 20px 0 24px;
+  border-radius: 0;
+  background: radial-gradient(ellipse 75% 95% at 50% 0%, rgba(226, 190, 98, 0.07), transparent 70%);
+  border: none;
+  border-bottom: 1px solid var(--v4-hairline);
+  box-shadow: none;
+}
+
+body:not(.senior) .member-hub::after {
+  display: none;
+}
+
+body:not(.senior) .member-hub .pack-card,
+body:not(.senior) .member-hub .moon-card,
+body:not(.senior) .member-hub .check-card {
+  background: rgba(12, 9, 28, 0.56);
+  border: 1px solid rgba(226, 190, 98, 0.22);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body:not(.senior) .member-hub .pack-sample-row {
+  gap: 8px;
+}
+
+body:not(.senior) .member-hub .pack-sample-cell img {
+  max-height: 84px;
+  object-fit: cover;
+}
+
+@media (min-width: 860px) {
+  body:not(.senior) .member-hub {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 14px 18px;
+    align-items: stretch;
+  }
+
+  body:not(.senior) .member-hub > .section-pill {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    margin: 0;
+  }
+
+  body:not(.senior) .member-hub > .section-title {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    align-self: start;
+    margin: 0 0 6px;
+    font-size: 23px;
+  }
+
+  body:not(.senior) .member-hub > div:not(.pack-card):not(.moon-card):not(.check-card) {
+    grid-column: 3 / 4;
+    grid-row: 1 / 3;
+    justify-self: end;
+    align-self: center;
+    text-align: right;
+  }
+
+  body:not(.senior) .member-hub > .pack-card {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  body:not(.senior) .member-hub > .moon-card {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  body:not(.senior) .member-hub > .check-card {
+    grid-column: 3;
+    grid-row: 3;
+    margin: 0;
+    align-items: center;
+  }
+
+  body:not(.senior) .member-hub > .pack-card:has(.pack-open) {
+    grid-column: 1 / -1;
+  }
+
+  body:not(.senior) .member-hub > .pack-card:has(.pack-open) ~ .moon-card {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  body:not(.senior) .member-hub > .pack-card:has(.pack-open) ~ .check-card {
+    grid-column: 2 / 4;
+    grid-row: 4;
+  }
+}
+
+/* ── 6. Sleek Architectural Mode Navigation & Editorial Promo Duo ── */
+body:not(.senior) .modenav {
+  max-width: 740px;
+  margin: 0 auto 28px;
+  padding: 0 0 10px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  border: none;
+  border-bottom: 1px solid var(--v4-hairline);
+  box-shadow: none;
+}
+
+body:not(.senior) .mnb {
+  font-family: var(--font-display);
+  border-radius: 999px;
+  min-height: 48px;
+  border: 1px solid transparent;
+}
+
+body:not(.senior) .mnb.on {
+  background: linear-gradient(135deg, var(--sv3-accent-soft), rgba(74, 48, 138, 0.34));
+  border-color: var(--sv3-accent-border);
+  color: #fff;
+}
+
+body:not(.senior) .sv3-promo-grid {
+  gap: 18px;
+  margin: 0 auto 30px;
+}
+
+body:not(.senior) .sv3-promo-grid .promo-pack {
+  background: rgba(12, 9, 28, 0.56);
+  border: 1px solid var(--v4-hairline);
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 18px 20px;
+}
+
+body:not(.senior) .sv3-promo-grid #promo-love {
+  background: rgba(28, 10, 26, 0.54);
+  border-color: rgba(240, 140, 184, 0.32);
+}
+
+/* ── 7. Form-First Zone (#fc0, #fc1, #fc2) — Elevated Floating Frosted-Obsidian Centerpiece ── */
+body:not(.senior) #fc0,
+body:not(.senior) #fc1,
+body:not(.senior) #fc2 {
+  max-width: 720px;
+  margin: 18px auto 38px;
+  padding: 32px 30px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(16, 11, 36, 0.86), rgba(8, 5, 20, 0.94));
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  border: 1px solid rgba(226, 190, 98, 0.44);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.62),
+    0 0 42px rgba(226, 190, 98, 0.09),
+    inset 0 1px 0 rgba(255, 240, 184, 0.24);
+}
+
+body:not(.senior) #fc1 {
+  border-color: rgba(240, 140, 184, 0.48);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.62),
+    0 0 46px rgba(240, 140, 184, 0.12),
+    inset 0 1px 0 rgba(255, 209, 230, 0.24);
+}
+
+body:not(.senior) #fc2 {
+  border-color: rgba(95, 224, 197, 0.46);
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.62),
+    0 0 46px rgba(95, 224, 197, 0.12),
+    inset 0 1px 0 rgba(191, 248, 236, 0.24);
+}
+
+body:not(.senior) #fc0 .form-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 29px);
+  letter-spacing: -0.01em;
+}
+
+body:not(.senior) #fc0 .f label,
+body:not(.senior) #fc1 .f label,
+body:not(.senior) #fc2 .f label {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: #e8dab0;
+}
+
+body:not(.senior) #fc0 .f input,
+body:not(.senior) #fc0 .f select,
+body:not(.senior) #fc1 .f input,
+body:not(.senior) #fc1 .f select,
+body:not(.senior) #fc2 .f input,
+body:not(.senior) #fc2 .f select {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(226, 190, 98, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: #faf5e8;
+}
+
+body:not(.senior) #fc1 .f input,
+body:not(.senior) #fc1 .f select {
+  border-color: rgba(240, 140, 184, 0.3);
+}
+
+body:not(.senior) #fc2 .f input,
+body:not(.senior) #fc2 .f select {
+  border-color: rgba(95, 224, 197, 0.3);
+}
+
+body:not(.senior) #fc0 .f input:focus,
+body:not(.senior) #fc0 .f select:focus,
+body:not(.senior) #fc1 .f input:focus,
+body:not(.senior) #fc1 .f select:focus,
+body:not(.senior) #fc2 .f input:focus,
+body:not(.senior) #fc2 .f select:focus {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--sv3-accent);
+  box-shadow: 0 0 0 3px var(--sv3-accent-soft);
+}
+
+body:not(.senior) #fc0 .btn,
+body:not(.senior) #fc1 .btn,
+body:not(.senior) #fc2 .btn {
+  min-height: 54px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+body:not(.senior) #fc0 .btn {
+  background: linear-gradient(135deg, #f8e296 0%, #d8aa3d 55%, #a2741b 100%);
+  color: #120b24;
+  box-shadow: 0 14px 32px rgba(216, 170, 61, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+body:not(.senior) #fc0 .trust-strip,
+body:not(.senior) #fc1 .trust-strip {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--v4-hairline);
+  border-radius: 0;
+  padding: 14px 4px 0;
+  margin-top: 16px;
+}
+
+/* ── 8. .sp-heritage — Frameless Luxury Magazine Typographic Centerpiece ── */
+body:not(.senior) .social-proof-section {
+  margin: 34px auto 40px;
+}
+
+body:not(.senior) .sp-heritage {
+  border-radius: 0;
+  padding: 46px 18px;
+  background: radial-gradient(ellipse 64% 78% at 50% 50%, rgba(226, 190, 98, 0.1), transparent 72%);
+  border: none;
+  border-top: 1px solid var(--v4-hairline);
+  border-bottom: 1px solid var(--v4-hairline);
+  box-shadow: none;
+}
+
+body:not(.senior) .sp-rule-top,
+body:not(.senior) .sp-rule-bottom {
+  color: rgba(226, 190, 98, 0.58);
+  font-size: 12px;
+  letter-spacing: 0.55em;
+}
+
+body:not(.senior) .sp-num-heritage {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 9vw, 88px) !important;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  background: linear-gradient(125deg, #b58425 0%, #fff0b8 38%, #e2be62 68%, #fff6d1 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sh 6s linear infinite;
+  filter: drop-shadow(0 6px 26px rgba(226, 190, 98, 0.25));
+  margin: 10px 0 8px;
+}
+
+body:not(.senior) .sp-heritage .sp-stat-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: #f4ecda;
+}
+
+body:not(.senior) .sp-heritage .sp-fb-link {
+  margin-top: 16px;
+  padding: 10px 26px;
+  border: 1px solid var(--v4-hairline-strong);
+  background: rgba(226, 190, 98, 0.07);
+  color: var(--v4-gold-bright);
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+body:not(.senior) .sp-heritage .sp-fb-link:hover {
+  background: rgba(226, 190, 98, 0.16);
+  border-color: var(--v4-gold-bright);
+}
+
+/* ── 9. .value-section — Striking Asymmetric Editorial Grid (Frameless Hairlines) ── */
+body:not(.senior) .value-section {
+  max-width: 100%;
+  margin: 44px auto 34px;
+}
+
+body:not(.senior) .value-section .section-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+
+body:not(.senior) .value-section .section-desc {
+  max-width: 600px;
+  font-size: 16px;
+  margin-bottom: 26px;
+}
+
+body:not(.senior) .value-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--v4-hairline);
+  border-bottom: 1px solid var(--v4-hairline);
+}
+
+body:not(.senior) .value-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 26px 28px;
+  min-height: 0;
+  transition: background 0.24s ease;
+}
+
+body:not(.senior) .value-card::after {
+  display: none;
+}
+
+body:not(.senior) .value-card:not(.featured) {
+  border-bottom: 1px solid var(--v4-hairline);
+}
+
+body:not(.senior) .value-card:not(.featured):last-child {
+  border-bottom: none;
+}
+
+body:not(.senior) .value-card.featured {
+  grid-row: span 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 34px;
+  border-right: 1px solid var(--v4-hairline);
+  background: radial-gradient(circle at 18% 22%, rgba(226, 190, 98, 0.1), transparent 66%);
+}
+
+body:not(.senior) .value-card:hover {
+  transform: none;
+  background: rgba(226, 190, 98, 0.04);
+}
+
+body:not(.senior) .value-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--v4-hairline-strong);
+  background: rgba(226, 190, 98, 0.08);
+  font-size: 19px;
+}
+
+body:not(.senior) .value-card h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #fff3cc;
+}
+
+body:not(.senior) .value-card.featured h3 {
+  font-size: 24px;
+}
+
+/* ── 10. Mobile (390px) Clean, Airy, Zero Overflow, Zero Sticky Overlaps ── */
+@media (max-width: 859px) {
+  body:not(.senior) .sv3-topbar {
+    width: calc(100% - 24px);
+    padding: 10px 12px;
+  }
+
+  body:not(.senior) .w {
+    padding: 0 16px 88px;
+  }
+
+  body:not(.senior) header.brand-slim {
+    padding: 20px 16px 30px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  body:not(.senior) header.brand-slim::before {
+    right: 50%;
+    transform: translateX(50%);
+    width: 300px;
+    height: 300px;
+  }
+
+  body:not(.senior) .brand-slim .brand-promise {
+    margin: 0 auto 22px;
+    font-size: 15px;
+  }
+
+  body:not(.senior) .brand-slim .hero-actions {
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  body:not(.senior) .v4-wheel-stage {
+    max-width: 296px;
+  }
+
+  body:not(.senior) .v4-whisper-box {
+    max-width: 340px;
+  }
+
+  body:not(.senior) .member-hub {
+    padding: 16px 0 18px;
+  }
+
+  body:not(.senior) #fc0,
+  body:not(.senior) #fc1,
+  body:not(.senior) #fc2 {
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  body:not(.senior) .sp-heritage {
+    padding: 34px 12px;
+  }
+
+  body:not(.senior) .value-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body:not(.senior) .value-card,
+  body:not(.senior) .value-card.featured {
+    grid-row: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--v4-hairline);
+    padding: 22px 8px;
+  }
+}
+
+/* ── 11. Reduced Motion Support ── */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.senior) .brand-slim-logo,
+  body:not(.senior) .sp-num-heritage {
+    animation: none !important;
+  }
+
+  body:not(.senior) .v4-wheel-constellation,
+  body:not(.senior) .v4-wheel-pointer,
+  body:not(.senior) .v4-znode-halo,
+  body:not(.senior) .v4-znode-disc {
+    transition: none !important;
+  }
+}
+
+/* ── 12. Senior Mode (60+) High-Contrast Light Protection ── */
+body.senior header.brand-slim.v4-hero-split {
+  display: block;
+  text-align: center;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #7a5c00;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 24px 16px;
+}
+
+body.senior .v4-wheel-stage,
+body.senior .v4-whisper-hint {
+  display: none !important;
+}
+
+body.senior .v4-whisper-box {
+  max-width: 620px;
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  background: #ffffe0;
+  border: 2px solid #000;
+  border-radius: 14px;
+  color: #000;
+  text-align: center;
+}
+
+body.senior .v4-whisper-sign {
+  font-family: 'Chakra Petch', 'Sarabun', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #000;
+}
+
+body.senior .v4-whisper-meta {
+  font-size: 16px;
+  color: #333;
+  margin-top: 2px;
+}
+
+body.senior .v4-whisper-text {
+  font-size: 18px;
+  line-height: 1.75;
+  color: #000;
+  margin: 6px 0 0;
+}
+
+body.senior .v4-whisper-reset {
+  display: none;
+}
+
+body.senior .member-hub {
+  background: #ffffe0 !important;
+  border: 3px solid #000 !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+  box-shadow: none !important;
+}
+
+body.senior .member-hub .pack-card,
+body.senior .member-hub .moon-card,
+body.senior .member-hub .check-card {
+  background: #fff !important;
+  border: 2px solid #000 !important;
+  color: #000 !important;
+}
+
+body.senior .sp-heritage {
+  background: #fffdf2 !important;
+  border-top: 2px solid #7a5c00 !important;
+  border-bottom: 2px solid #7a5c00 !important;
+}
+
+body.senior .value-card,
+body.senior .value-card.featured {
+  background: #ffffe0 !important;
+  border: 3px solid #000 !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+}

@@ -1,0 +1,691 @@
+/* ===== STARVIA V4 Breakout Redesign — 3D Coverflow Swipe Deck & Report Stage =====
+ * All dark 3D styles strictly scoped to body:not(.senior).
+ * body.senior explicitly protected with accessible list/grid and zero 3D controls.
+ * Fonts: Chakra Petch (--font-display) + Sarabun (--font-body) only.
+ */
+
+/* ── Report Stage Framing (#r0, #r1, #r2) ── */
+body:not(.senior) #r0.cm-menu,
+body:not(.senior) #r1.cm-menu,
+body:not(.senior) #r2.cm-menu {
+  position: relative;
+  margin-top: 24px;
+  padding: 26px 14px 30px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(142, 114, 216, 0.22), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 50% 60%, var(--sv3-accent-soft, rgba(226, 190, 98, 0.12)), transparent 70%),
+    linear-gradient(175deg, rgba(16, 11, 38, 0.72), rgba(8, 5, 22, 0.88));
+  border: 1px solid rgba(226, 190, 98, 0.24);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 184, 0.14);
+}
+
+body:not(.senior) #r0.cm-menu::before,
+body:not(.senior) #r1.cm-menu::before,
+body:not(.senior) #r2.cm-menu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 220, 136, 0.7), transparent);
+  pointer-events: none;
+}
+
+body:not(.senior) #r0.cm-doc,
+body:not(.senior) #r1.cm-doc,
+body:not(.senior) #r2.cm-doc {
+  position: relative;
+  margin-top: 22px;
+  padding: 18px 14px 26px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(226, 190, 98, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(16, 11, 38, 0.62), rgba(9, 6, 24, 0.86));
+  border: 1px solid rgba(226, 190, 98, 0.22);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.45);
+}
+
+body:not(.senior) #r0.cm-doc .cm-open,
+body:not(.senior) #r1.cm-doc .cm-open,
+body:not(.senior) #r2.cm-doc .cm-open {
+  border-color: rgba(246, 220, 136, 0.34);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48), 0 0 28px rgba(226, 190, 98, 0.1);
+}
+
+/* ── Sleek Floating Glass Back Button ── */
+body:not(.senior) #r0.cm-doc .cm-back,
+body:not(.senior) #r1.cm-doc .cm-back,
+body:not(.senior) #r2.cm-doc .cm-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  min-height: 46px;
+  margin: 0 auto 18px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 220, 136, 0.48);
+  background: linear-gradient(135deg, rgba(24, 16, 54, 0.86), rgba(11, 7, 28, 0.92));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #fff2c4;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 244, 200, 0.2);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+body:not(.senior) #r0.cm-doc .cm-back:first-of-type,
+body:not(.senior) #r1.cm-doc .cm-back:first-of-type,
+body:not(.senior) #r2.cm-doc .cm-back:first-of-type {
+  display: flex;
+}
+
+body:not(.senior) #r0.cm-doc .cm-back:last-of-type,
+body:not(.senior) #r1.cm-doc .cm-back:last-of-type,
+body:not(.senior) #r2.cm-doc .cm-back:last-of-type {
+  display: flex;
+  margin: 22px auto 4px;
+}
+
+@media (min-width: 768px) {
+  body:not(.senior) #r0.cm-doc .cm-back:first-of-type,
+  body:not(.senior) #r1.cm-doc .cm-back:first-of-type,
+  body:not(.senior) #r2.cm-doc .cm-back:first-of-type {
+    position: sticky;
+    top: 76px;
+    z-index: 35;
+  }
+}
+
+body:not(.senior) #r0.cm-doc .cm-back:hover,
+body:not(.senior) #r1.cm-doc .cm-back:hover,
+body:not(.senior) #r2.cm-doc .cm-back:hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 220, 136, 0.85);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(226, 190, 98, 0.28);
+  color: #ffffff;
+}
+
+/* ── Menu Header & View Switcher Bar ── */
+body:not(.senior) .cm-menu-wrap {
+  position: relative;
+  margin: 6px 0 8px;
+}
+
+body:not(.senior) .cm-menu-wrap .cm-menu-head {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 3.6vw, 26px);
+  font-weight: 700;
+  color: #fff2c6;
+  letter-spacing: 0.02em;
+  margin-bottom: 14px;
+}
+
+body:not(.senior) .cm-menu-wrap .cm-menu-sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: #d0c3ea;
+}
+
+body:not(.senior) .v4-deck-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 680px;
+  margin: 0 auto 14px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(12, 8, 30, 0.72);
+  border: 1px solid rgba(226, 190, 98, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body:not(.senior) .v4-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body:not(.senior) .v4-view-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cfc4ea;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body:not(.senior) .v4-view-btn:hover {
+  color: #fff5d6;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.senior) .v4-view-btn.is-active {
+  background: linear-gradient(135deg, rgba(246, 220, 136, 0.24), rgba(142, 114, 216, 0.26));
+  border-color: rgba(246, 220, 136, 0.56);
+  color: #fff2c6;
+  box-shadow: 0 4px 14px rgba(226, 190, 98, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+body:not(.senior) .v4-deck-counter {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f6dc88;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(226, 190, 98, 0.1);
+  border: 1px solid rgba(226, 190, 98, 0.26);
+}
+
+/* Hide deck-only controls in Grid view */
+body:not(.senior) .cm-menu-wrap.cm-grid-active .v4-deck-counter,
+body:not(.senior) .cm-menu-wrap.cm-grid-active .v4-deck-nav,
+body:not(.senior) .cm-menu-wrap.cm-grid-active .v4-deck-dots,
+body:not(.senior) .cm-menu-wrap.cm-grid-active .v4-deck-hint {
+  display: none;
+}
+
+/* ── 3D Coverflow Stage ── */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-stage {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  margin: 6px auto 12px;
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+  overflow: hidden;
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -48%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sv3-accent-soft, rgba(226, 190, 98, 0.22)) 0%, rgba(142, 114, 216, 0.12) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-stage:focus-visible {
+  box-shadow: 0 0 0 2px rgba(246, 220, 136, 0.6);
+  border-radius: 22px;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-grid {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+/* ── Tarot-Style Foil Chapter Card (Desktop 260x320, Mobile 240x295) ── */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 320px;
+  margin-left: -130px;
+  margin-top: -160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  padding: 26px 20px 20px;
+  border-radius: 22px;
+  border: 1px solid rgba(226, 190, 98, 0.28);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(226, 190, 98, 0.14), transparent 55%),
+    linear-gradient(160deg, rgba(35, 22, 72, 0.96) 0%, rgba(13, 8, 32, 0.98) 58%, rgba(26, 16, 54, 0.96) 100%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 240, 184, 0.14);
+  filter: brightness(0.76) saturate(0.88);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease,
+    box-shadow 0.45s ease,
+    border-color 0.35s ease,
+    filter 0.42s ease;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-stage.is-dragging .cm-card {
+  transition: none;
+}
+
+/* Ornate corner filigree inner frame (::before) */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 15px;
+  border: 1px solid rgba(226, 190, 98, 0.26);
+  background:
+    linear-gradient(90deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(180deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(270deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 100% 0 / 100% 1.5px no-repeat,
+    linear-gradient(180deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(90deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(0deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 0 100% / 1.5px 100% no-repeat,
+    linear-gradient(270deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(0deg, rgba(246, 220, 136, 0.65) 14px, transparent 14px) 100% 100% / 1.5px 100% no-repeat;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Liquid-gold specular edge glow & diagonal foil sheen (::after) */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 245, 204, 0.14) 0%, transparent 32%, transparent 68%, rgba(246, 220, 136, 0.12) 100%);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+}
+
+/* Center active card: liquid-gold halo & luminous foil */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center {
+  filter: brightness(1) saturate(1.06);
+  border: 1.5px solid rgba(246, 220, 136, 0.88);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(246, 220, 136, 0.22), transparent 58%),
+    radial-gradient(circle at 50% 85%, var(--sv3-accent-soft, rgba(142, 114, 216, 0.2)), transparent 60%),
+    linear-gradient(155deg, rgba(44, 28, 86, 0.98) 0%, rgba(16, 10, 38, 0.99) 55%, rgba(34, 20, 68, 0.98) 100%);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.72),
+    0 0 34px rgba(226, 190, 98, 0.36),
+    0 0 72px var(--sv3-accent-soft, rgba(142, 114, 216, 0.24)),
+    inset 0 1px 0 rgba(255, 248, 220, 0.45);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center::before {
+  border-color: rgba(246, 220, 136, 0.48);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center::after {
+  opacity: 0.92;
+  background:
+    linear-gradient(125deg, rgba(255, 248, 220, 0.22) 0%, transparent 36%, transparent 66%, rgba(246, 220, 136, 0.2) 100%);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center:hover {
+  border-color: #fff2b8;
+  box-shadow:
+    0 30px 72px rgba(0, 0, 0, 0.76),
+    0 0 44px rgba(246, 220, 136, 0.48),
+    inset 0 1px 0 rgba(255, 250, 230, 0.55);
+}
+
+/* Inner card elements in 3D Tarot mode */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-ico {
+  position: relative;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  margin: 4px auto 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  background: radial-gradient(circle at 35% 30%, rgba(246, 220, 136, 0.24), rgba(226, 190, 98, 0.06) 72%);
+  border: 1.5px solid rgba(246, 220, 136, 0.52);
+  box-shadow: 0 0 24px rgba(226, 190, 98, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-tx {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-t {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff5d6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-d {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d2c6eb;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-go,
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-lock {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(226, 190, 98, 0.12);
+  border: 1px solid rgba(226, 190, 98, 0.36);
+  color: #fff0b8;
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center .cm-go {
+  background: linear-gradient(135deg, #f6dc88 0%, #d4a63a 60%, #a5771b 100%);
+  border-color: rgba(255, 245, 204, 0.75);
+  color: #140c29;
+  box-shadow: 0 8px 20px rgba(212, 166, 58, 0.36);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center .cm-go::before {
+  content: "เปิดอ่าน ";
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card.v4-is-center .cm-lock::after {
+  content: " พรีเมียม";
+}
+
+/* ── Floating Gold Arrow Buttons ── */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 220, 136, 0.52);
+  background: linear-gradient(145deg, rgba(28, 18, 60, 0.86), rgba(11, 7, 28, 0.92));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff0b8;
+  font-size: 26px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(226, 190, 98, 0.18);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-prev {
+  left: 14px;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-next {
+  right: 14px;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-nav:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.08);
+  border-color: #fff2b8;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(246, 220, 136, 0.4);
+  color: #ffffff;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-nav:disabled {
+  opacity: 0.26;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ── Active Dot Progress Indicator & Swipe Hint ── */
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px auto 10px;
+  padding: 0 12px;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-dot {
+  appearance: none;
+  border: 1px solid rgba(226, 190, 98, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-dot.is-active {
+  width: 24px;
+  border-color: rgba(255, 245, 204, 0.8);
+  background: linear-gradient(90deg, #f6dc88, #d4a63a);
+  box-shadow: 0 0 12px rgba(226, 190, 98, 0.58);
+}
+
+body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-hint {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: #cbbfe6;
+  letter-spacing: 0.03em;
+  opacity: 0.92;
+  margin-bottom: 4px;
+}
+
+/* ── Mobile Sizing (240px x 295px) ── */
+@media (max-width: 640px) {
+  body:not(.senior) #r0.cm-menu,
+  body:not(.senior) #r1.cm-menu,
+  body:not(.senior) #r2.cm-menu {
+    padding: 20px 8px 24px;
+    border-radius: 22px;
+  }
+
+  body:not(.senior) .v4-deck-bar {
+    justify-content: center;
+    border-radius: 20px;
+    padding: 8px;
+  }
+
+  body:not(.senior) .v4-view-btn {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-stage {
+    height: 356px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card {
+    width: 240px;
+    height: 295px;
+    margin-left: -120px;
+    margin-top: -147.5px;
+    padding: 22px 16px 18px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-ico {
+    width: 62px;
+    height: 62px;
+    font-size: 30px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-t {
+    font-size: 16.5px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-d {
+    font-size: 12.5px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-prev {
+    left: 4px;
+  }
+
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-next {
+    right: 4px;
+  }
+}
+
+/* ── Upgraded Dramatic Framing for #tarot-modal ── */
+body:not(.senior) #tarot-modal {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(142, 114, 216, 0.22), rgba(5, 3, 14, 0.92) 65%);
+}
+
+body:not(.senior) #tarot-modal .tarot-container {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(226, 190, 98, 0.14), transparent 65%),
+    linear-gradient(158deg, rgba(28, 19, 62, 0.96), rgba(10, 7, 25, 0.98));
+  border: 1px solid rgba(246, 220, 136, 0.48);
+  box-shadow:
+    0 34px 100px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(226, 190, 98, 0.16),
+    inset 0 1px 0 rgba(255, 244, 200, 0.18);
+}
+
+body:not(.senior) #tarot-modal .tarot-card-back:hover {
+  transform: translateY(-12px) rotateX(6deg) scale(1.06);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.62), 0 0 26px rgba(246, 220, 136, 0.34);
+}
+
+body:not(.senior) #tarot-modal .tarot-result-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(226, 190, 98, 0.14), transparent 60%),
+    linear-gradient(160deg, rgba(24, 16, 54, 0.9), rgba(10, 7, 26, 0.94));
+  border: 1px solid rgba(246, 220, 136, 0.44);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 184, 0.16);
+}
+
+body:not(.senior) #tarot-modal .tarot-result-name-thai {
+  color: #fff2c6;
+}
+
+body:not(.senior) #tarot-modal .tarot-result-name-en,
+body:not(.senior) #tarot-modal .tarot-result-orientation,
+body:not(.senior) #tarot-modal .tarot-result-category {
+  color: #e6c66a;
+}
+
+body:not(.senior) #tarot-modal .tarot-result-meaning {
+  color: #f3ecdd;
+}
+
+body:not(.senior) #tarot-modal .tarot-keyword {
+  background: rgba(226, 190, 98, 0.12);
+  border-color: rgba(226, 190, 98, 0.36);
+  color: #fff0b8;
+}
+
+/* ── Reduced Motion Support ── */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card,
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .cm-card::after,
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-nav,
+  body:not(.senior) .cm-menu-wrap.cm-deck-active .v4-deck-dot,
+  body:not(.senior) .v4-view-btn,
+  body:not(.senior) #r0.cm-doc .cm-back,
+  body:not(.senior) #r1.cm-doc .cm-back,
+  body:not(.senior) #r2.cm-doc .cm-back,
+  body:not(.senior) #tarot-modal .tarot-card-back {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Senior Mode 60+ High-Contrast Protection ── */
+body.senior .v4-deck-bar,
+body.senior .v4-deck-nav,
+body.senior .v4-deck-dots,
+body.senior .v4-deck-hint {
+  display: none !important;
+}
+
+body.senior .v4-deck-stage {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  perspective: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.senior .cm-menu-wrap .cm-grid {
+  display: grid !important;
+  position: static !important;
+  height: auto !important;
+  transform: none !important;
+}
+
+body.senior .cm-menu-wrap .cm-card {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  pointer-events: auto !important;
+}

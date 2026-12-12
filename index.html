@@ -18,6 +18,8 @@
 
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="css/tarot.css">
+<link rel="stylesheet" href="css/v4-hero-editorial.css">
+<link rel="stylesheet" href="css/v4-swipe-deck.css">
 
 <!-- 13 ต.ค.69: html2canvas โหลดตอนกดปุ่มแชร์ (ensureHtml2canvas ใน ui-actions.js) ไม่โหลดพร้อมหน้าแล้ว -->
 
@@ -351,6 +353,8 @@
 <script defer src="js/analytics.js?v=2.0.8"></script>
 <script defer src="js/ab-testing.js?v=2.0.8"></script>
 <script defer src="js/celestial-theme.js?v=2.0.27"></script>
+<script defer src="js/v4-zodiac-wheel.js?v=4.0.0"></script>
+<script defer src="js/v4-swipe-deck.js?v=4.0.0"></script>
 <script defer src="app.js?v=2.0.8"></script>
 
 <!-- 🎴 Tarot Modal -->
@@ -456,7 +460,7 @@
 <script>
 // Version-based cache busting
 (function() {
-  var APP_VERSION = "2.0.28"; // Update this on each deploy
+  var APP_VERSION = "4.0.0-preview"; // Update this on each deploy
   // Test: post-commit hook + reward preview deploy
   var stored = localStorage.getItem('starvia_version');
   

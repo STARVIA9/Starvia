@@ -46,6 +46,8 @@ const jsFiles = [
   'js/tarot.js',
   'js/tarot-ui.js',
   'js/toc-navigation.js',
+  'js/v4-zodiac-wheel.js',
+  'js/v4-swipe-deck.js',
 ];
 
 // Other static files (no hash needed)
