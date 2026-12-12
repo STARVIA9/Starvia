@@ -1056,3 +1056,60 @@ body.senior .tarot-limit-tip{font-size:17px;color:#111}
 body.senior .tarot-trigger{min-height:52px;padding:12px 26px;font-size:18px;border:2px solid #000;border-radius:50px;background:#D6AD45;color:#000;font-weight:700}
 body.senior .tarot-trigger-emoji{font-size:20px}
 body.senior .tarot-spread-btn{min-height:48px;font-size:17px;border:2px solid #000;border-radius:14px;background:#fff;color:#000;font-weight:700}
+
+
+/* ===== STARVIA CELESTIAL V3 — PHASE 3 (TAROT OBSIDIAN & GOLD) ===== */
+body:not(.senior) #tarot-modal{
+  background:rgba(5,3,14,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+body:not(.senior) .tarot-container{
+  background:linear-gradient(155deg,rgba(26,18,58,.94),rgba(10,7,25,.97));
+  border:1px solid rgba(226,190,98,.42);border-radius:28px;
+  box-shadow:0 32px 96px rgba(0,0,0,.74),inset 0 1px 0 rgba(255,240,184,.12);
+}
+body:not(.senior) .tarot-step h2{color:#fff0b8}
+body:not(.senior) .tarot-category,
+body:not(.senior) .tarot-spread-btn{
+  background:linear-gradient(145deg,rgba(32,22,68,.78),rgba(13,9,32,.9));
+  border:1px solid rgba(226,190,98,.26);border-radius:18px;
+  box-shadow:0 10px 28px rgba(0,0,0,.3);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+body:not(.senior) .tarot-category:hover,
+body:not(.senior) .tarot-spread-btn:hover{
+  transform:translateY(-2px);border-color:rgba(226,190,98,.62);
+  box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 18px rgba(226,190,98,.18);
+}
+body:not(.senior) .tarot-picker{perspective:1100px}
+body:not(.senior) .tarot-card-back{
+  border-radius:16px;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .3s ease;
+}
+body:not(.senior) .tarot-card-back:hover{
+  transform:translateY(-10px) scale(1.04);
+  box-shadow:0 18px 36px rgba(0,0,0,.55),0 0 22px rgba(226,190,98,.28);
+}
+body:not(.senior) .tarot-card-back-inner{
+  background:linear-gradient(145deg,#2a1a56,#120a2c);
+  border:1.5px solid rgba(226,190,98,.65);border-radius:16px;
+}
+body:not(.senior) .tarot-card-front{
+  background:linear-gradient(155deg,#271850,#110929);
+  border:1.5px solid rgba(246,220,136,.78);border-radius:16px;color:#faf5e8;
+}
+body:not(.senior) .tarot-result-card{
+  background:rgba(10,7,26,.72);border:1px solid rgba(226,190,98,.34);border-radius:20px;
+}
+body:not(.senior) .tarot-btn-primary{
+  border-radius:999px;background:linear-gradient(135deg,#f6dc88,#d4a63a 58%,#9d711a);
+  color:#140c29;font-family:var(--font-display);font-weight:700;
+  box-shadow:0 10px 26px rgba(212,166,58,.32);
+}
+body:not(.senior) .tarot-btn-secondary{
+  border-radius:999px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(226,190,98,.34);color:#fff0b8;
+}
+body:not(.senior) .tarot-pin-input{
+  background:rgba(7,5,20,.78);border:1px solid rgba(226,190,98,.4);border-radius:14px;
+  color:#fff0b8;text-align:center;font-family:var(--font-display);letter-spacing:.1em;
+}

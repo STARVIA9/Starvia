@@ -711,3 +711,54 @@ body.senior .w{padding-bottom:150px}
   body.senior .starvia-toggle-btn{font-size:17px;padding:11px 16px;min-height:50px}
   body.senior .btn{font-size:19px;padding:14px 20px}
 }
+
+
+/* ===== STARVIA CELESTIAL V3 — PHASE 3 (PICK-A-CARD OBSIDIAN & GOLD) ===== */
+body:not(.senior){
+  background:
+    radial-gradient(ellipse 880px 500px at 14% -6%,rgba(114,72,209,.36),transparent 65%),
+    radial-gradient(ellipse 680px 440px at 88% 8%,rgba(226,190,98,.14),transparent 60%),
+    linear-gradient(155deg,#050310 0%,#0d0822 48%,#060412 100%);
+}
+body:not(.senior) .pac-top{
+  background:rgba(13,9,32,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(226,190,98,.24);
+  box-shadow:0 12px 32px rgba(0,0,0,.4);
+}
+body:not(.senior) .pac-hd-tag{color:#e2be62;letter-spacing:.28em}
+body:not(.senior) .qm-big{
+  border-radius:22px;border:none;
+  background:linear-gradient(135deg,#f6dc88 0%,#d4a63a 55%,#9d711a 100%);
+  color:#140c29;font-family:var(--font-display);font-weight:700;
+  box-shadow:0 16px 38px rgba(212,166,58,.36),inset 0 1px 0 rgba(255,255,255,.55);
+}
+body:not(.senior) .tp{
+  background:linear-gradient(145deg,rgba(26,18,56,.82),rgba(11,7,28,.9));
+  border:1px solid rgba(226,190,98,.28);border-radius:20px;
+  box-shadow:0 14px 36px rgba(0,0,0,.34);
+}
+body:not(.senior) .tp:hover{
+  border-color:rgba(246,220,136,.65);
+  box-shadow:0 18px 42px rgba(0,0,0,.46),0 0 22px rgba(226,190,98,.18);
+}
+body:not(.senior) .meta-pill{
+  background:rgba(16,11,38,.78);border:1px solid rgba(226,190,98,.26);
+  backdrop-filter:blur(12px);
+}
+body:not(.senior) .card-f{
+  border-radius:16px;
+  box-shadow:0 18px 36px rgba(0,0,0,.55);
+}
+body:not(.senior) .breath-card,
+body:not(.senior) .rv-card,
+body:not(.senior) .rv-meter,
+body:not(.senior) .gate-card,
+body:not(.senior) .pm-card{
+  background:linear-gradient(155deg,rgba(24,16,54,.88),rgba(10,7,24,.95));
+  border:1px solid rgba(226,190,98,.34);border-radius:24px;
+  box-shadow:0 24px 68px rgba(0,0,0,.55);
+}
+body:not(.senior) .rv-face{border-radius:18px;border:1.5px solid rgba(246,220,136,.72)}
+body:not(.senior) .meter-fill{
+  background:linear-gradient(90deg,#e2be62,#5fe0c5);
+}

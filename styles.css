@@ -6665,3 +6665,165 @@ body.senior .cosmic-event-banner .ceb-subtitle,body.senior .cosmic-event-banner 
 @media(prefers-reduced-motion:reduce){
   .sv3-orbit,.brand-slim-logo{animation:none!important}
 }
+
+
+/* ===== STARVIA CELESTIAL V3 — PHASE 2 (REPORTS, CARD MENU, LOCK, LOTTERY, MODALS) ===== */
+body:not(.senior) .blueprint-card,
+body:not(.senior) .easy-summary,
+body:not(.senior) .weekday-power-card,
+body:not(.senior) .domain-card,
+body:not(.senior) .matrix-card,
+body:not(.senior) .love-destiny-card,
+body:not(.senior) .love-five-card,
+body:not(.senior) .action-plan-card,
+body:not(.senior) .conversion-cta,
+body:not(.senior) .ausp-header-card,
+body:not(.senior) .ausp-today-card,
+body:not(.senior) .ausp-week-card,
+body:not(.senior) .ausp-vinai-card,
+body:not(.senior) .at-card,
+body:not(.senior) .wellness-card,
+body:not(.senior) #r0 .card,
+body:not(.senior) #r1 .card,
+body:not(.senior) #r2 .card{
+  background:linear-gradient(155deg,rgba(22,15,48,.86),rgba(10,7,25,.94));
+  border:1px solid var(--sv3-accent-border);
+  border-radius:24px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--sv3-shadow);
+}
+body:not(.senior) .rb,
+body:not(.senior) .bp-axis-card,
+body:not(.senior) .wpc-badge,
+body:not(.senior) .hi,
+body:not(.senior) .five-layer,
+body:not(.senior) .tab-section-card{
+  background:rgba(9,6,24,.58);
+  border:1px solid rgba(226,190,98,.2);
+  border-radius:16px;
+}
+body:not(.senior) .mc,
+body:not(.senior) .ind-share-section,
+body:not(.senior) .df-share-section{
+  background:linear-gradient(145deg,rgba(35,22,72,.8),rgba(14,9,32,.9));
+  border:1px solid rgba(226,190,98,.34);
+  border-radius:20px;
+  box-shadow:0 16px 42px rgba(0,0,0,.38);
+}
+
+/* Collapsible Sections */
+body:not(.senior) .collapsible-section{
+  border-radius:22px;overflow:hidden;
+  border:1px solid rgba(226,190,98,.24);
+  background:rgba(14,9,34,.76);
+  box-shadow:0 16px 44px rgba(0,0,0,.34);
+}
+body:not(.senior) .section-toggle{
+  background:linear-gradient(135deg,rgba(36,24,70,.72),rgba(16,10,38,.88));
+  border-bottom:1px solid rgba(226,190,98,.16);
+  padding:16px 18px;
+}
+body:not(.senior) .section-toggle-label{font-family:var(--font-display);font-weight:700;color:#fff0b8}
+
+/* Card Menu Grid (js/card-menu.js) */
+body:not(.senior) .cm-menu-wrap{margin:10px 0 22px}
+body:not(.senior) .cm-menu-head{
+  font-family:var(--font-display);font-size:22px;color:#fff0b8;margin-bottom:6px;
+}
+body:not(.senior) .cm-menu-sub{font-family:var(--font-body);font-size:14px;color:var(--tx2);margin-top:2px}
+.cm-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:720px){.cm-grid{grid-template-columns:repeat(2,1fr)}}
+body:not(.senior) .cm-card{
+  background:linear-gradient(145deg,rgba(28,19,60,.82),rgba(12,8,30,.92));
+  border:1px solid rgba(226,190,98,.28);border-radius:18px;padding:16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,240,184,.08);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+body:not(.senior) .cm-card:hover{
+  transform:translateY(-2px);border-color:var(--sv3-accent);
+  box-shadow:0 18px 40px rgba(0,0,0,.44),0 0 20px var(--sv3-accent-soft);
+}
+.cm-ico{
+  width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font-size:24px;flex:0 0 auto;
+  background:rgba(226,190,98,.11);border:1px solid rgba(226,190,98,.26);
+}
+body:not(.senior) .cm-t{font-family:var(--font-display);font-size:17px;color:#fff}
+body:not(.senior) .cm-d{font-size:13.5px;color:var(--tx2)}
+body:not(.senior) .cm-go,
+body:not(.senior) .cm-lock{
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(226,190,98,.14);border:1px solid rgba(226,190,98,.34);color:#fff0b8;
+}
+body:not(.senior) .cm-back{
+  border-radius:16px;border:1px solid rgba(226,190,98,.48);
+  background:linear-gradient(135deg,rgba(226,190,98,.16),rgba(36,24,70,.72));
+  color:#fff0b8;font-family:var(--font-display);font-size:15px;min-height:48px;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+body:not(.senior) .cm-back:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(226,190,98,.2)}
+
+/* Enticing Lock Curtain & Teaser (no duplicate .is-locked blur rules) */
+body:not(.senior) .lock-preview-text{
+  color:#fff0b8;border-left:3px solid rgba(226,190,98,.75);
+  padding:8px 12px;border-radius:0 12px 12px 0;background:rgba(226,190,98,.08);
+}
+body:not(.senior) .lock-overlay{
+  background:linear-gradient(180deg,rgba(9,6,24,.16) 0%,rgba(11,7,28,.96) 52%);
+  border-radius:18px;
+}
+body:not(.senior) .tab-teaser{
+  background:rgba(15,10,36,.82);border:1px solid rgba(226,190,98,.32);border-radius:18px;
+}
+
+/* Lottery Ticket Card */
+body:not(.senior) .lottery-card{
+  background:linear-gradient(135deg,rgba(226,190,98,.14),rgba(16,11,38,.92));
+  border:1px solid rgba(226,190,98,.42);border-radius:22px;padding:20px;
+  box-shadow:0 18px 46px rgba(0,0,0,.42);
+}
+body:not(.senior) .lottery-header{font-family:var(--font-display);font-size:18px;color:#fff0b8}
+body:not(.senior) .lottery-prize,
+body:not(.senior) .lottery-sub{
+  background:rgba(7,5,20,.65);border:1px solid rgba(226,190,98,.22);border-radius:14px;
+}
+body:not(.senior) .lottery-prize .lp-num,
+body:not(.senior) .ls-nums{
+  font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#fff0b8;
+}
+
+/* Payment & PIN Modal */
+body:not(.senior) .modal-content{
+  background:linear-gradient(155deg,rgba(27,18,59,.96),rgba(10,7,26,.98));
+  border:1px solid rgba(226,190,98,.44);border-radius:26px;padding:26px 22px;
+  box-shadow:0 28px 90px rgba(0,0,0,.76);backdrop-filter:blur(22px);
+}
+body:not(.senior) .modal-close{
+  border-radius:50%;width:36px;height:36px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(226,190,98,.32);color:#fff;
+}
+body:not(.senior) .qr-box{
+  border:3px solid #e2be62;border-radius:16px;padding:8px;background:#fff;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+body:not(.senior) .pin-input{
+  background:rgba(7,5,20,.78);border:1px solid rgba(226,190,98,.4);border-radius:14px;
+  padding:13px 16px;color:#fff0b8;font-family:var(--font-display);font-size:16px;
+  letter-spacing:.12em;text-align:center;
+}
+body:not(.senior) .pin-input:focus{border-color:#f6dc88;box-shadow:0 0 0 3px rgba(226,190,98,.2)}
+body:not(.senior) .pdf-btn{
+  border-radius:14px;background:linear-gradient(135deg,#f6dc88,#d4a63a 58%,#9d711a);
+  color:#140c29;font-family:var(--font-display);font-weight:700;min-height:48px;
+  box-shadow:0 10px 26px rgba(212,166,58,.32);
+}
+
+/* Footer breathing room above bottom Senior toggle bar */
+.site-footer{padding-bottom:92px!important}
+
+/* Phase 2 Senior Mode Safety Overrides */
+body.senior .cm-ico{background:#fff8d6;border:2px solid #000;border-radius:12px}
+body.senior .lottery-card{background:#ffffe0!important;border:3px solid #000!important;color:#000!important;box-shadow:none!important}
+body.senior .lottery-sub,body.senior .lottery-prize{background:#fff!important;border:2px solid #000!important;color:#000!important}
+body.senior .modal-content{background:#fffdf2!important;border:3px solid #000!important;color:#000!important;box-shadow:none!important}
+body.senior .qr-box{border:3px solid #000!important;background:#fff!important}
+body.senior .pin-input{background:#fff!important;border:2px solid #000!important;color:#000!important;font-size:20px!important;min-height:54px}
