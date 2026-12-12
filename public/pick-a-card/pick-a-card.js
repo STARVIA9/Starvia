@@ -128,22 +128,25 @@ function apiFetch(path, options = {}) {
 }
 
 async function loadState() {
-  try {
-    const r = await apiFetch(`${API}/state`);
-    const d = await r.json();
-    if (d.success) {
-      state.quotaLeft = d.quotaLeft;
-      state.credits = Number(d.credits) || 0;
-      state.streak = d.streak;
-      state.history = d.history || [];
-    } else if (d.error === "TOKEN_EXPIRED" || d.error === "INVALID_TOKEN") {
-      // Token หมดอายุ → ล้าง session ให้กลับไปหน้า gate
-      localStorage.removeItem("starvia_premium");
-      localStorage.removeItem("starvia_premium_token");
-      state.member = false;
+  const token = localStorage.getItem("starvia_premium_token");
+  if (token) {
+    try {
+      const r = await apiFetch(`${API}/state`);
+      const d = await r.json();
+      if (d.success) {
+        state.quotaLeft = d.quotaLeft;
+        state.credits = Number(d.credits) || 0;
+        state.streak = d.streak;
+        state.history = d.history || [];
+      } else if (d.error === "TOKEN_EXPIRED" || d.error === "INVALID_TOKEN") {
+        // Token หมดอายุ → ล้าง session ให้กลับไปหน้า gate
+        localStorage.removeItem("starvia_premium");
+        localStorage.removeItem("starvia_premium_token");
+        state.member = false;
+      }
+    } catch (e) {
+      console.warn("pick state API ไม่พร้อม — ใช้โหมด offline", e);
     }
-  } catch (e) {
-    console.warn("pick state API ไม่พร้อม — ใช้โหมด offline", e);
   }
   renderMeta();
   renderHistory();

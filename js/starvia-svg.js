@@ -341,8 +341,8 @@
     for (var n = 0; n < nums.length; n += 1) {
       var nx = 214 + n * 26;
       var txt = locked ? '••' : esc(nums[n]);
-      numChips += '<circle cx="' + nx + '" cy="154" r="11" fill="rgba(212,175,55,0.16)" stroke="#d4af37" stroke-width="1.2" class="sv-node sv-node--gold"/>';
-      numChips += '<text x="' + nx + '" y="158" text-anchor="middle" font-size="10" font-weight="700" class="sv-txt-num">' + txt + '</text>';
+      numChips += '<circle cx="' + nx + '" cy="156" r="11" fill="rgba(212,175,55,0.16)" stroke="#d4af37" stroke-width="1.2" class="sv-node sv-node--gold"/>';
+      numChips += '<text x="' + nx + '" y="160" text-anchor="middle" font-size="10" font-weight="700" class="sv-txt-num">' + txt + '</text>';
     }
 
     var body =
@@ -356,13 +356,13 @@
       '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#d4af37" class="sv-dot-active"/>' +
       '<text x="210" y="46" font-size="10.5" class="sv-txt-muted">ทิศมงคล</text>' +
       '<text x="210" y="64" font-size="12" font-weight="700" class="sv-txt-strong">' + esc(dirStr) + '</text>' +
-      '<text x="210" y="92" font-size="10.5" class="sv-txt-muted">สีออร่าประจำวัน</text>' +
-      '<circle cx="220" cy="112" r="10" fill="' + c1 + '" stroke="#ffffff" stroke-width="1.4" class="sv-swatch"/>' +
-      '<text x="236" y="115.5" font-size="10" class="sv-txt">' + c1Txt + '</text>' +
-      '<circle cx="220" cy="136" r="10" fill="' + c2 + '" stroke="#ffffff" stroke-width="1.4" class="sv-swatch"/>' +
-      '<text x="236" y="139.5" font-size="10" class="sv-txt">' + c2Txt + '</text>' +
+      '<text x="210" y="84" font-size="10.5" class="sv-txt-muted">สีออร่าประจำวัน</text>' +
+      '<circle cx="220" cy="101" r="9" fill="' + c1 + '" stroke="#ffffff" stroke-width="1.4" class="sv-swatch"/>' +
+      '<text x="235" y="104.5" font-size="10" class="sv-txt">' + c1Txt + '</text>' +
+      '<circle cx="220" cy="122" r="9" fill="' + c2 + '" stroke="#ffffff" stroke-width="1.4" class="sv-swatch"/>' +
+      '<text x="235" y="125.5" font-size="10" class="sv-txt">' + c2Txt + '</text>' +
       numChips +
-      '<text x="240" y="180" text-anchor="middle" font-size="9" class="sv-txt-muted">' + (locked ? 'ปลดล็อกเพื่อดูเลขเด่น' : 'เลขเสริมพลัง') + '</text>';
+      '<text x="240" y="184" text-anchor="middle" font-size="9" class="sv-txt-muted">' + (locked ? 'ปลดล็อกเพื่อดูเลขเด่น' : 'เลขเสริมพลัง') + '</text>';
 
     return svgShell(300, 220, 'enhancer-compass', 'เข็มทิศเสริมดวง ทิศ' + esc(dirStr), body);
   }
