@@ -304,7 +304,7 @@ describe('Windfall Luck gimmick section', () => {
     const output = dom.window.document.getElementById('r0').innerHTML;
 
     expect(output).toContain('สูตรเปิดดวงลาภลอย');
-    expect(output).toContain('คาถาเรียกโชค');
+    expect(output).toContain('คำตั้งพลังเรียกโชค');
     expect(output).toContain('ตั้งงบก่อนเสี่ยง');
     expect(dom.window.document.querySelectorAll('.wfl-mask-number').length).toBe(0);
     expect(dom.window.document.querySelectorAll('.wfl-full-number').length).toBe(3);

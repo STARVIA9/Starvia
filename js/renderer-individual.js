@@ -208,7 +208,7 @@ function buildWindfallLuckHtml(guide, premiumUnlocked){
       + '<div class="wfl-section"><strong>พิธีเปิดทางโชค</strong>'
       + buildWindfallDetailHtml(guide, false)
       + '</div>'
-      + '<div class="wfl-mantra"><span>คาถาเรียกโชค</span>"' + escapeHTML(guide.mantra) + '"</div>'
+      + '<div class="wfl-mantra"><span>คำตั้งพลังเรียกโชค</span>"' + escapeHTML(guide.mantra) + '"</div>'
       + '<div class="wfl-avoid"><strong>กันโชครั่ว:</strong> ' + escapeHTML(guide.avoid) + '</div>'
       + '</div>';
     
@@ -218,7 +218,7 @@ function buildWindfallLuckHtml(guide, premiumUnlocked){
     + buildWarningTeaser('เลขตัวที่ 2 ถูกซ่อนไว้ — เปิดดูครบทุกตัวก่อนหวยออก')
     + buildConversionCta(
       '🔮 เปิดเลขตัวที่ 2 ก่อนหวยออก · ปลดล็อก 199 บาท',
-      'เลขนำโชคครบทุกตัว + พิธีเปิดทาง + คาถาเรียกโชค + กันโชครั่ว',
+      'เลขนำโชคครบทุกตัว + พิธีเปิดทาง + คำตั้งพลังเรียกโชค + กันโชครั่ว',
       '94% ของคนที่ดูเลขตัวเอง บอกว่า "ตรงจนตกใจ"',
       'เปิดเลขตัวที่ 2 ก่อนหวยออก'
     );
@@ -227,7 +227,7 @@ function buildWindfallLuckHtml(guide, premiumUnlocked){
     html += '<div class="wfl-section"><strong>พิธีเปิดทางโชค</strong>'
       + buildWindfallDetailHtml(guide, true)
       + '</div>'
-      + '<div class="wfl-mantra"><span>คาถาเรียกโชค</span>"' + escapeHTML(guide.mantra) + '"</div>'
+      + '<div class="wfl-mantra"><span>คำตั้งพลังเรียกโชค</span>"' + escapeHTML(guide.mantra) + '"</div>'
       + '<div class="wfl-avoid"><strong>กันโชครั่ว:</strong> ' + escapeHTML(guide.avoid) + '</div>';
   }
   html += '</div>';
