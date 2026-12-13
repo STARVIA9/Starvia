@@ -62,6 +62,7 @@ const otherFiles = [
   'assets/og-image.png',
   'assets/og-share-story.jpg',
   'assets/og-zodiac-1200x630.jpg',
+  'assets/og-zodiac-c-1200x630.jpg',
   'assets/qr-payment.jpg',
   'assets/pack-ad.png',
   'assets/parchment.png',  // พื้นกระดาษโบราณให้ตำนาน+คำทำนาย (13 ต.ค.69)
